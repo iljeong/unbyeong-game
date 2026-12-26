@@ -48,5 +48,20 @@ for (const s of SUBJECTS) {
   }
   total += n; console.log(`${s.name}: ${n}장`);
 }
+// 실전 연습
+const psrc = readFileSync(new URL('../site/practice.js', import.meta.url), 'utf8');
+const { PRACTICE, SOURCES } = vm.runInNewContext(psrc + '\n;({PRACTICE,SOURCES})');
+const subs = new Set(SUBJECTS.map(s => s.id)), used = {};
+PRACTICE.forEach(([s, q, ans, wrong, why, src], i) => {
+  const at = `실전 연습 ${i + 1}번째`;
+  if (!subs.has(s)) bad.push(at + ': 과목 ID 오류');
+  if (![q, ans, why].every(text)) { bad.push(at + ': 문제, 정답, 해설 중 빈 칸이 있음'); return; }
+  if (wrong?.length !== 4 || !wrong.every(text) || !uniq([ans, ...wrong])) bad.push(at + ': 보기 5개가 서로 달라야 함');
+  if (src !== 'calc' && !/^https:/.test(SOURCES[src]?.[1] || '')) bad.push(at + ': 출처 없음');
+  addId({ id: s }, { id: 'pr', m: 'quiz' }, [q], at);
+  used[s] = (used[s] || 0) + 1;
+});
+for (const s of subs) if ((used[s] || 0) < 2) bad.push(`실전 연습: ${s} 과목이 2문제보다 적음`);
+console.log(`실전 연습: ${PRACTICE.length}문제`);
 if (bad.length) { console.error('\n오류 ' + bad.length + '개\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log(`합계 ${total}장, 오류 없음`);
