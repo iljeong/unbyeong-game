@@ -144,7 +144,7 @@ const grade=(ok,pick)=>{const c=C[S.q[S.i]],first=S.i<S.base,now=Date.now(),sec=
   S.re[c.id]=(S.re[c.id]||0)+1;if(S.re[c.id]<3)S.q.push(c.id)}
  S.done={ok,pick,pt:first?pt:0};save();draw();const n=$('#next');n?.focus({preventScroll:true});n?.scrollIntoView({block:'nearest'})};
 /* 화면 */
-const home=()=>{const due=Object.keys(C).filter(isDue).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${Object.keys(C).length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
+const home=()=>{const due=Object.keys(C).filter(isDue).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${Object.keys(C).length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><a class="pill" style="text-decoration:none;background:var(--soft);color:var(--ink)" href="exam.html">국가고시 기출 ↗</a><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
 <div class="bands">${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}</div>
 <div class="foot"><button class="link" data-a="fix">PDF에서 고친 내용 ${FIXES.length}가지</button><span style="align-self:center">이 기기에만 저장됨</span></div></div>`};
 const subject=()=>{const s=sub(S.s),t=stat(s.id),x=Object.entries(P.x).filter(([k])=>k.startsWith(s.id+'|')).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -216,6 +216,8 @@ addEventListener('keydown',e=>{if(S.v!=='play'||e.repeat||e.ctrlKey||e.metaKey||
 /* 다른 앱에 다녀오면 시간 막대를 실제 경과 시간에 맞춘다 */
 document.addEventListener('visibilitychange',()=>{if(document.hidden||S.v!=='play'||S.done)return;const l=LIMIT[C[S.q[S.i]].k],bar=$('.time i');if(!bar||!l)return;
  bar.style.animation='none';bar.offsetHeight;bar.style.animation=`tm ${l}s linear -${Math.min((Date.now()-S.t)/1e3,l)}s forwards`});
+const subjectId=location.hash.slice(1);
+if(SUBJECTS.some(s=>s.id===subjectId))S={v:'sub',s:subjectId};
 draw();
 }
 </script></body></html>
