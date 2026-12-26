@@ -2,7 +2,13 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const src = readFileSync(new URL('../site/cards.js', import.meta.url), 'utf8');
-const { SUBJECTS, FIXES } = vm.runInNewContext(src + '\n;({SUBJECTS,FIXES})');
+const { SUBJECTS, FIXES, cardId } = vm.runInNewContext(src + '\n;({SUBJECTS,FIXES,cardId})');
+const ids = new Map();
+const addId = (s, g, it, where) => {
+  const id = cardId(s.id, g, it);
+  if (ids.has(id)) bad.push(`${where}: ${ids.get(id)}와 카드 ID가 같음(첫 칸의 글을 다르게 쓸 것)`);
+  ids.set(id, where);
+};
 const bad = [], uniq = a => new Set(a).size === a.length, fixes = new Set(FIXES.map(f => f.id));
 let total = 0;
 const text = x => typeof x === 'string' && x.trim() !== '';
@@ -15,6 +21,8 @@ for (const s of SUBJECTS) {
     if (g.f && !fixes.has(g.f)) bad.push(`${s.name} / ${g.id}: 없는 수정 ID ${g.f}`);
     if (g.m === 'match') {
       n += Math.ceil(g.p.length / 4);
+      if (g.p.length < 2) bad.push(`${s.name} / ${g.id}: 짝이 2쌍 이상이어야 함`);
+      for (let i = 0; i < g.p.length; i += 4) addId(s, g, g.p.slice(i, i + 4), at(i));
       if (g.p.length % 4 === 1) bad.push(`${s.name} / ${g.id}: 마지막 판이 1쌍뿐임`);
       g.p.forEach((p, i) => { if (p.length !== 2 || !p.every(text)) bad.push(at(i) + ': 짝 형식 오류'); });
       if (!uniq(g.p.map(p => p[0])) || !uniq(g.p.map(p => p[1]))) bad.push(`${s.name} / ${g.id}: 같은 항목이 두 번 나옴`);
@@ -22,9 +30,12 @@ for (const s of SUBJECTS) {
     }
     if (!['case', 'pick', 'order', 'ox', 'num'].includes(g.m)) { bad.push(`${s.name} / ${g.id}: 모르는 모드 ${g.m}`); continue; }
     n += g.i.length;
+    if (g.m === 'case' && g.i.length < 3) bad.push(`${s.name} / ${g.id}: 케이스는 정답이 3개 이상이어야 함`);
+    if (g.m === 'pick' && (!Array.isArray(g.b) || g.b.length < 2 || !uniq(g.b))) { bad.push(`${s.name} / ${g.id}: 보기 칸은 중복 없는 2개 이상이어야 함`); continue; }
     if (g.m === 'case' && !uniq(g.i.map(c => c[0]))) bad.push(`${s.name} / ${g.id}: 정답 중복`);
     g.i.forEach((c, i) => {
-      if (!text(c[0])) bad.push(at(i) + ': 첫 칸이 비어 있음');
+      if (!text(c[0])) { bad.push(at(i) + ': 첫 칸이 비어 있음'); return; }
+      addId(s, g, c, at(i));
       if (g.m === 'case' && (c[1]?.length !== 3 || !c[1].every(text))) bad.push(at(i) + ': 단서는 3개여야 함');
       if (g.m === 'pick' && !g.b[c[1]]) bad.push(at(i) + ': 정답 칸 번호 오류');
       if (g.m === 'order' && (c[1]?.length < 3 || !uniq(c[1]))) bad.push(at(i) + ': 단계가 부족하거나 중복');
