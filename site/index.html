@@ -21,13 +21,14 @@ svg{display:block}
 #home header{flex-wrap:wrap;padding:18px 16px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
 #home h1{font-size:clamp(25px,7.2vw,32px)}#home header p{color:var(--dim);font-size:14px}
 .pill{background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 18px;min-height:44px;flex:none}
-.bands{flex:1;display:grid;grid-auto-rows:minmax(112px,1fr)}
+.bands{flex:1;display:grid;grid-template-rows:auto;grid-auto-rows:minmax(112px,1fr)}
 .band{background:var(--c);color:var(--k);text-align:left;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;overflow:hidden;position:relative}
 .band h2{font-size:26px}.band p{font-size:14px}.band svg{width:124px;height:124px;margin-bottom:-22px;transition:transform .2s}.band:hover svg{transform:translateY(-6px)}
 .bar{height:8px;border-radius:9px;background:#2a173026;margin:8px 0 4px;overflow:hidden;display:flex;max-width:260px}.bar i{background:var(--k)}.bar i+i{opacity:.4}
 .foot{padding:14px 16px 22px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:14px;color:var(--dim)}
 .link{text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}
 @media(min-width:900px){.bands{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(420px,1fr)}.band{grid-template-columns:1fr;align-content:space-between;padding:24px 20px}.band svg{width:100%;height:auto;max-width:240px;margin:0 auto -40px}}
+.ex{text-decoration:none;min-height:100px}@media(min-width:900px){.ex{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 124px;align-content:center;padding-block:14px}.ex svg{width:124px;margin:0 0 -22px}}
 /* 과목 */
 .full{min-height:100%;background:var(--c)}.top{display:flex;align-items:center;gap:10px;color:var(--k)}
 .x{width:44px;height:44px;font-size:24px;flex:none;border-radius:50%}
@@ -66,6 +67,7 @@ svg{display:block}
 </style></head><body>
 <main id="app"><div class="w"><h1>언병 5과목 게임</h1><p>불러오는 중</p></div></main>
 <script src="cards.js?v=2"></script>
+<script src="sprites.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -92,16 +94,6 @@ const fromV1=p=>{const c={};for(const[k,v]of Object.entries(p.c||{})){const m=k.
 try{const v2=localStorage.getItem(KEY),v1=localStorage.getItem('unbyeong-v1');if(v2)P=valid(JSON.parse(v2));else if(v1){P=valid(fromV1(JSON.parse(v1)));save()}}catch(e){}
 const isDue=id=>P.c[id]&&P.c[id][1]<=day();
 const stat=s=>{const a=BY[s];return{n:a.length,one:a.filter(i=>P.c[i]?.[0]===1).length,two:a.filter(i=>P.c[i]?.[0]>1).length,due:a.filter(isDue).length}};
-/* 캐릭터 */
-const face=(y,m,e='#2a1730')=>`<g fill="#fff"><circle cx="46" cy="${y}" r="10"/><circle cx="76" cy="${y}" r="10"/></g><g fill="${e}">${m==='ok'?`<path d="M39 ${y+2}q7-9 14 0M69 ${y+2}q7-9 14 0" fill="none" stroke="${e}" stroke-width="4" stroke-linecap="round"/>`:`<circle cx="${m==='no'?46:48}" cy="${y+(m==='no'?4:1)}" r="5"/><circle cx="${m==='no'?76:78}" cy="${y+(m==='no'?4:1)}" r="5"/>`}</g>`;
-const mouth=(y,m)=>`<path d="${m==='no'?`M52 ${y+7}q9-9 18 0`:m==='ok'?`M49 ${y}q12 18 24 0z`:`M52 ${y}q9 9 18 0`}" fill="${m==='ok'?'#fff':'none'}" stroke="#2a1730" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-const BODY={
- n:m=>`<path d="M20 74c-14-10-8-30 6-32 0-16 18-24 30-15 10-9 28-5 31 8 16 1 23 20 11 31 6 14-6 28-20 25-6 11-24 11-31 2-13 6-29-3-27-19z" fill="#d8456b"/><path d="M58 28c-3 7 2 10-1 15M31 45c7-2 10 3 15 0M91 40c-6 0-8 5-14 3M29 80c7 2 9-4 15-1M92 79c-6 3-9-2-14 1" fill="none" stroke="#a32c4e" stroke-width="4" stroke-linecap="round"/><path d="M50 92v18h16V94z" fill="#a32c4e"/>${face(58,m)}${mouth(74,m)}`,
- f:m=>`<path d="M22 24h76a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12H58l-20 18 2-18H22a12 12 0 0 1-12-12V36a12 12 0 0 1 12-12z" fill="#2277b8"/><path d="M10 72v8a12 12 0 0 0 12 12h18l-2 18 20-18h40a12 12 0 0 0 12-12v-8q-50 14-100 0z" fill="#175c92"/><path d="M22 34v4M30 30v12M98 34v4M90 30v12" stroke="#c8ebff" stroke-width="4" stroke-linecap="round"/>${face(52,m)}${mouth(68,m)}`,
- v:m=>`<path d="M38 116V92C18 88 12 70 18 50c4-16 18-28 42-28s40 12 44 28c5 20-2 38-20 42v24z" fill="#c33421"/><path d="M38 100h46v7H38z" fill="#8f1f12"/><path d="M30 60c0-18 12-28 30-28" fill="none" stroke="#ec6a55" stroke-width="5" stroke-linecap="round"/>${face(50,m)}<path d="M60 64${m==='ok'?'l-19 26h40z':m==='no'?'l-4 26h10z':'l-11 24h23z'}" fill="#2a1730" stroke="#ffe0d6" stroke-width="5" stroke-linejoin="round"/>`,
- l:m=>`<path d="M16 38l14-14h76v70l-14 14H16z" fill="#a4540a"/><path d="M16 38h76v70H16z" fill="#e8892a"/><path d="M16 38l14-14h76L92 38z" fill="#ffb765"/><g transform="translate(-7 15)">${face(48,m)}${mouth(66,m)}</g><path d="M38 28h12v6M60 27v8M60 31h5" stroke="#a4540a" stroke-width="3" fill="none"/>`,
- a:m=>`<path d="M8 66c10-30 32-40 52-28 20-12 42-2 52 28-10 34-30 44-52 44S18 100 8 66z" fill="#12806b"/><path d="M20 66q40-20 80 0-10 30-40 30T20 66z" fill="#2a1730"/><path d="M30 62q30-13 60 0l-4 9H34z" fill="#fff"/><path d="${m==='ok'?'M42 90q0-16 18-14 18-2 18 14v12q-18 16-36 0z':'M38 91q4-15 22-9 18-6 22 9-22 11-44 0z'}" fill="#f06a7e"/>${face(33,m)}`};
-const sprite=(s,m='')=>`<svg viewBox="0 0 120 120" aria-hidden="true">${BODY[s]?BODY[s](m):BODY.n(m)}</svg>`;
 const sub=id=>SUBJECTS.find(s=>s.id===id)||{id:'all',name:'전 과목',hint:''};
 /* 한 판 만들기 */
 // 먼저 틀린 카드, 같은 단계에서는 복습일이 오래 지난 카드부터
@@ -144,8 +136,9 @@ const grade=(ok,pick)=>{const c=C[S.q[S.i]],first=S.i<S.base,now=Date.now(),sec=
   S.re[c.id]=(S.re[c.id]||0)+1;if(S.re[c.id]<3)S.q.push(c.id)}
  S.done={ok,pick,pt:first?pt:0};save();draw();const n=$('#next');n?.focus({preventScroll:true});n?.scrollIntoView({block:'nearest'})};
 /* 화면 */
-const home=()=>{const due=Object.keys(C).filter(isDue).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${Object.keys(C).length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><a class="pill" style="text-decoration:none;background:var(--soft);color:var(--ink)" href="exam.html">국가고시 기출 ↗</a><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
-<div class="bands">${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}</div>
+const solved=()=>{try{return Object.values(JSON.parse(localStorage.getItem('unbyeong-exam-v1'))?.records||{}).filter(x=>x==='ok'||x==='bad').length}catch(e){return 0}};
+const home=()=>{const due=Object.keys(C).filter(isDue).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${Object.keys(C).length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
+<div class="bands"><a class="band ex" data-s="all" href="exam.html"><div><h2>국가고시 기출</h2><p>${solved()?`푼 문항 ${solved()}개, 이어서 풀기`:'2급 언어재활사 연도별 연습'}</p></div>${sprite('all')}</a>${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}</div>
 <div class="foot"><button class="link" data-a="fix">PDF에서 고친 내용 ${FIXES.length}가지</button><span style="align-self:center">이 기기에만 저장됨</span></div></div>`};
 const subject=()=>{const s=sub(S.s),t=stat(s.id),x=Object.entries(P.x).filter(([k])=>k.startsWith(s.id+'|')).sort((a,b)=>b[1]-a[1]).slice(0,3);
  return`<div class="full" data-s="${s.id}"><div class="w"><div class="top"><button class="x" data-a="home" aria-label="과목 목록으로">←</button></div>
@@ -191,7 +184,7 @@ ${mi.length?`<div class="sec"><h3>오답 ${mi.length}장 중 ${done.length}장 �
 const fix=()=>`<div class="w"><div class="top" style="color:inherit"><button class="x" data-a="home" aria-label="과목 목록으로">←</button><h1 style="font-size:26px">PDF에서 고친 내용</h1></div><p style="margin:12px 0">게임에는 고친 내용으로 나옵니다. 근거 링크가 없는 항목은 일반 지식으로 고쳤으니 교재로 확인하세요.</p>
 ${FIXES.map(f=>`<div class="fix"><small>${sub(f.s).name}</small><p><s>${esc(f.was)}</s></p><p><b>${esc(f.now)}</b></p>${f.src?`<a href="${f.src[1]}">${esc(f.src[0])}</a>`:''}</div>`).join('')}
 <div class="sec"><h3>문제로 내지 않은 내용</h3><ul>${LEFTOUT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-<div class="sec"><h3>기록</h3>${S.ask?'<p>모든 과목의 기록이 지워집니다.</p><button class="link" data-a="wipe">지우기</button> <button class="link" data-a="keep">취소</button>':'<button class="link" data-a="ask">학습 기록 지우기</button>'}</div></div>`;
+<div class="sec"><h3>기록</h3>${S.ask?'<p>모든 과목의 카드 기록이 지워집니다. 기출 풀이 표시는 남습니다.</p><button class="link" data-a="wipe">지우기</button> <button class="link" data-a="keep">취소</button>':'<button class="link" data-a="ask">학습 기록 지우기</button>'}</div></div>`;
 /* 다시 그려도 키보드 초점을 유지한다. 누른 버튼이 사라졌으면 같은 문제의 다음 버튼으로 옮긴다 */
 let seen='';const draw=()=>{const f=document.activeElement?.closest?.('[data-a]'),d=f?{...f.dataset}:null,now=S.v+(S.i??'');
  app.innerHTML=({home,sub:subject,play,end,fix}[S.v]||home)();
@@ -216,8 +209,10 @@ addEventListener('keydown',e=>{if(S.v!=='play'||e.repeat||e.ctrlKey||e.metaKey||
 /* 다른 앱에 다녀오면 시간 막대를 실제 경과 시간에 맞춘다 */
 document.addEventListener('visibilitychange',()=>{if(document.hidden||S.v!=='play'||S.done)return;const l=LIMIT[C[S.q[S.i]].k],bar=$('.time i');if(!bar||!l)return;
  bar.style.animation='none';bar.offsetHeight;bar.style.animation=`tm ${l}s linear -${Math.min((Date.now()-S.t)/1e3,l)}s forwards`});
-const subjectId=location.hash.slice(1);
-if(SUBJECTS.some(s=>s.id===subjectId))S={v:'sub',s:subjectId};
+/* #n 은 과목 화면, #n-play 는 그 과목 한 판을 바로 연다(기출 화면에서 넘어올 때) */
+const [hashSub,hashGo]=location.hash.slice(1).split('-');
+if(SUBJECTS.some(s=>s.id===hashSub)){S={v:'sub',s:hashSub};if(hashGo==='play')start(hashSub);history.replaceState(null,'',location.pathname)}
 draw();
+addEventListener('pageshow',e=>{if(e.persisted&&S.v==='home')draw()});
 }
 </script></body></html>

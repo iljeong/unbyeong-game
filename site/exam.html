@@ -3,55 +3,62 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>국가고시 기출 · 언병 5과목</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
 <style>
-*{box-sizing:border-box}
-body{margin:auto;max-width:860px;padding:18px;background:#f8f6fa;color:#2a1730;font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-a{color:#593a88}h1,h2,p{margin:0}h1{font-size:28px;margin:16px 0}h2{font-size:21px}
-section,details{padding:18px;border-radius:20px;background:white;margin:14px 0;border:1px solid #e8e1ed}
-nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,.btn,select{display:inline-block;cursor:pointer;padding:10px 14px;font:inherit;font-weight:650;border:0;border-radius:13px;color:inherit;background:#eee9f4;min-height:44px;text-decoration:none}
-nav button{flex:1;padding:8px;min-width:69px}
-small{display:block;font-size:13px}
-[aria-pressed=true],.main{color:white;background:#32203c}
-.mute{font-size:14px;color:#665571;margin:8px 0 12px}
-progress{width:100%;accent-color:#107661;height:12px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:12px}
-#grid button{padding:7px}
-.ok{background:#d1f3e9;color:#0c604f}.bad{background:#ffe2dc;color:#992b18}
-#grid [aria-current=true]{outline:3px solid #392247;outline-offset:-3px}
-summary{cursor:pointer;font-weight:700}
-input,select{max-width:100%}
-input{font:inherit;margin:10px 0}
-iframe{width:100%;height:54vh;border:0}
-#save{color:#a62813}
-#work{border-top:1px solid #ddd3e1;padding-top:16px;margin-top:16px}
-#work .row{margin:12px 0}
-#work .row button{flex:1}
-#topic{border-left:6px solid var(--c);padding-left:10px}
-@media(max-width:480px){body{padding:12px}section{padding:14px}nav{gap:4px}nav button{min-width:0;font-size:14px;padding:7px 2px}button,.btn{padding:10px}}
-</style></head><body>
-<a href="./">← 개념 학습</a>
-<h1>2급 언어재활사 기출</h1>
-<nav aria-label="시험 연도" id="years"></nav>
-<p role="status" id="save"></p>
-<section id="source"></section>
-<section>
-<h2>내 풀이 기록</h2>
-<p class="mute">문제와 해설을 확인한 뒤 직접 결과를 표시하세요. 외부 사이트의 채점은 자동으로 넘어오지 않아요.</p>
-<div id="stats" aria-live="polite"></div>
-<progress id="bar" aria-label="풀이 진도"></progress>
-<div class="row"><select id="subjects" aria-label="과목 선택"></select>
-<select id="filter" aria-label="문항 필터"><option value="all">전체</option><option value="new">미풀이</option><option value="bad">오답만</option></select>
-<button id="random">무작위 한 문제</button></div>
-<div id="work"></div>
-<div id="grid" aria-label="문제 번호"></div>
-</section>
-<p class="mute">기록은 이 브라우저에만 남아요. 다른 기기와 동기화되지 않으며 사이트 데이터를 지우면 사라져요.</p>
+:root{color-scheme:light dark;--bg:#fff;--ink:#2a1730;--soft:#f6ecf1;--dim:#66506b;--ok:#0c705a;--no:#b0261d;--k:#2a1730}
+@media(prefers-color-scheme:dark){:root{--bg:#24142c;--ink:#fbeef4;--soft:#38223f;--dim:#cdb6cf}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#dcc3ec;color:var(--k);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}p{margin:0}svg{display:block}
+main{max-width:760px;margin:auto;padding:16px}
+[data-s=n]{--c:#f7a8b8;--d:#b32d52}[data-s=f]{--c:#8fd0f5;--d:#2277b8}[data-s=v]{--c:#ff9274;--d:#c33421}[data-s=l]{--c:#ffd44d;--d:#a4540a}[data-s=a]{--c:#7fd8c0;--d:#12806b}
+button,select,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}
+:is(button,a,select,summary,input):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.x{width:44px;height:44px;font-size:24px;display:grid;place-items:center;color:inherit;text-decoration:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 130px;align-items:end;overflow:hidden}.hero h1{font-size:38px}.hero>div{padding-bottom:18px}.hero svg{width:150px;margin:0 -10px -14px}
+.card{background:var(--bg);color:var(--ink);border-radius:22px;padding:20px;margin-bottom:14px}
+.card h2{font-size:22px}
+#years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px}
+#years button{background:var(--soft);border-radius:14px;padding:8px 2px;min-height:56px;font:400 18px/1.2 Jua,sans-serif}#years small{display:block;font:13px "IBM Plex Sans KR",sans-serif}
+#years [aria-pressed=true]{background:#7d4aa3;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.row button{display:inline-block;background:var(--soft);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:44px;text-decoration:none}
+.btn.main{background:#7d4aa3;color:#fff}
+.mute{font-size:14px;color:var(--dim);margin:6px 0 12px}
+select{background:var(--soft);border:0;border-radius:14px;padding:10px 12px;min-height:44px;max-width:100%}
+#work{background:var(--c);color:var(--k);border-radius:22px;padding:0 20px 20px;margin-bottom:14px}
+#work .head{display:flex;align-items:end;justify-content:space-between;height:100px;overflow:hidden}#work .head h2{font-size:26px;padding-bottom:16px}#work .head svg{width:112px;flex:none;margin-bottom:-24px}
+#work .go{display:block;background:var(--d);color:#fff;text-align:center;text-decoration:none;font:400 21px Jua,sans-serif;padding:14px;border-radius:16px}
+#work .row{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}#work .row button{font:400 20px Jua,sans-serif;min-height:56px;background:#fff;color:var(--k)}
+#work .mute{color:var(--k)}#work .empty{padding-top:20px;color:var(--ink)}#work .undo{background:none;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
+#last:empty{display:none}#last{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding-block:10px}#last p{flex:1 1 200px}#last a,#last button{color:inherit;background:none;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding:0}
+.sub{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em;gap:10px;align-items:center;width:100%;min-height:44px;background:none;text-align:left;padding:0}
+.bar{height:12px;border-radius:9px;background:var(--soft);display:flex;overflow:hidden}.bar i{background:var(--ok)}.bar i+i{background:var(--no)}.sub span:last-child{font-size:14px;color:var(--dim);text-align:right}
+summary{cursor:pointer;font:400 20px Jua,sans-serif;min-height:44px;display:flex;align-items:center}summary::after{content:"펼치기";margin-left:auto;font:14px "IBM Plex Sans KR",sans-serif;color:var(--dim)}[open] summary::after{content:"접기"}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin-top:8px}#grid button{background:var(--soft);border-radius:12px;min-height:44px;padding:4px}
+#grid .ok{background:var(--ok);color:#fff}#grid .bad{background:var(--no);color:#fff}#grid [aria-current=true]{outline:3px solid var(--ink);outline-offset:-3px}
+#file{display:block;margin:8px 0;max-width:100%}iframe{width:100%;height:54vh;border:0;margin-top:10px;background:#fff}#save{color:var(--no)}
+@media(max-width:420px){.card{padding:16px}.hero h1{font-size:33px}}
+</style></head><body><main>
+<a class="x" href="./" aria-label="과목 목록으로">←</a>
+<div class="hero"><div><h1>국가고시 기출</h1><p>2급 언어재활사</p></div><span id="paper"></span></div>
+<section class="card"><nav aria-label="시험 연도" id="years"></nav><div id="source"></div><p role="status" id="save"></p></section>
+<div id="last" class="card" role="status"></div>
+<section id="work" aria-label="지금 풀 문항"></section>
+<section class="card"><h2>내 풀이 기록</h2><p class="mute" id="stats"></p><div id="by"></div>
+<div class="row" style="margin-top:12px"><select id="subjects" aria-label="과목 선택"></select>
+<select id="filter" aria-label="문항 필터"><option value="all">전체</option><option value="new">안 푼 문항</option><option value="bad">틀린 문항</option></select>
+<button id="random">무작위 한 문제</button></div></section>
+<details class="card"><summary>번호로 고르기</summary><div id="grid" aria-label="문제 번호"></div></details>
+<p style="font-size:14px;padding:0 4px 20px">외부 사이트의 채점은 자동으로 넘어오지 않으니 직접 표시하세요. 기록은 이 브라우저에만 남습니다.</p>
+</main>
+<script src="sprites.js?v=1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const topics=['신경언어장애','유창성장애','음성장애','언어발달장애','조음음운장애'];
-const colors=['#f7a8b8','#8fd0f5','#ff927a','#ffd44d','#7fd8c0'];
+const ids='nfvla';
+$('paper').innerHTML=sprite('all');
 // 기출콕의 연도별 URL 번호와 화면 순번은 일치하지 않는 경우가 있다.
 const rounds={
  2025:[28,25,21,34,34],
@@ -63,7 +70,7 @@ const gaps={2024:[1,2,69,115,148],2022:[146],2021:[59,95,147]};
 const root='https://gichulkok.com/eoneo-jaehwalsa-2geup-gukga-siheom/';
 const official='https://www.kuksiwon.or.kr/CollectOfQuestions/brd/m_116/view.do?seq=208';
 const years=[2025,2024,2023,2022,2021];
-let year=2025,local=false,current=0,records={},files={};
+let last=null,year=2025,local=false,current=0,records={},files={};
 const key='unbyeong-exam-v1';
 try{
  const data=JSON.parse(localStorage.getItem(key)||'{}');
@@ -72,7 +79,7 @@ try{
 }catch{}
 function save(){
  try{localStorage.setItem(key,JSON.stringify({year,local,records}));$('save').textContent=''}
- catch{$('save').textContent='저장 공간을 사용할 수 없어 새로고침하면 기록이 사라질 수 있어요.'}
+ catch{$('save').textContent='저장 공간을 쓸 수 없어 새로고침하면 기록이 사라질 수 있습니다.'}
 }
 function questions(y,pdf){
  const sizes=pdf?[30,25,25,35,35]:rounds[y];
@@ -87,15 +94,15 @@ function link(url,name,css='btn'){
  return '<a target="_blank" rel="noopener noreferrer" class="'+css+'" href="'+url+'">'+name+' ↗</a>'
 }
 function openYear(y,pdf){
- year=y;local=pdf||!rounds[y];current=0;
+ year=y;local=pdf||!rounds[y];current=0;last=null;
  $('subjects').value='all';$('filter').value='all';
  $('years').innerHTML=years.map(v=>'<button aria-pressed="'+(year===v)+'" data-year="'+v+'">'+v+'<small>제'+(v-2011)+'회</small></button>').join('');
  const base=root+(y-2011);
- const intro=rounds[y]?'기출콕 수록 '+questions(y,false).length+'문항 · 외부 자료로 실제 시험과 번호나 문항 수가 다를 수 있어요.':'확인된 공개 문제지가 없어요. 보유한 제12회 문제지로 연습할 수 있어요.';
- $('source').innerHTML='<h2>'+y+'년 제'+(y-2011)+'회</h2><p class="mute">'+intro+'</p><div class="row">'+
+ const intro=rounds[y]?'외부 사이트 기출콕의 '+questions(y,false).length+'문항으로 연습합니다. 실제 시험과 번호나 문항 수가 다를 수 있습니다.':'확인된 공개 문제지가 없습니다. 가지고 있는 제12회 문제지로 연습하세요.';
+ $('source').innerHTML='<p class="mute">'+intro+'</p><div class="row">'+
  (rounds[y]?link(base,'기출콕 전체 풀기','btn main')+'<button id="toggle">'+(local?'외부 문항으로':'개인 PDF로 풀기')+'</button>':'')+
  (y===2025?link(official,'국시원 문제지·최종답안'):'')+'</div>'+
- (local?'<p class="mute">개인 PDF 모드 · 파일은 업로드되지 않으며 새로고침하면 다시 선택해야 해요. 외부 풀이와 기록을 따로 저장해요. 1교시 80문항과 2교시 70문항 기준입니다.</p><label>문제지 또는 정답 PDF 선택 <input id="file" type="file" accept="application/pdf,.pdf" multiple></label><div id="docs" class="row"></div><div id="viewer"></div>':'');
+ (local?'<p class="mute">파일은 업로드되지 않고, 새로고침하면 다시 골라야 합니다. 기록은 외부 문항과 따로 저장합니다. 1교시 80문항, 2교시 70문항 기준입니다.</p><label>문제지 또는 정답 PDF 선택 <input id="file" type="file" accept="application/pdf,.pdf" multiple></label><div id="docs" class="row"></div><div id="viewer"></div>':'');
  if($('toggle'))$('toggle').onclick=()=>openYear(year,!local);
  if(local){
   $('file').onchange=async e=>{
@@ -126,30 +133,36 @@ function filtered(){
 }
 function render(){
  const all=questions(year,local),list=filtered();
- const count=k=>all.filter(q=>records[q.key]===k).length;
+ const count=(k,s)=>all.filter(q=>records[q.key]===k&&(s===undefined||q.subject===s)).length;
  const ok=count('ok'),bad=count('bad');
- $('stats').textContent='풀이 '+(ok+bad)+' / '+all.length+'  ·  정답 '+ok+'  ·  오답 '+bad;
- $('bar').max=all.length;$('bar').value=ok+bad;
+ $('stats').textContent=ok+bad?all.length+'문항 중 '+(ok+bad)+'문항을 풀어 '+ok+'문항을 맞혔습니다.':all.length+'문항 중 아직 표시한 문항이 없습니다.';
+ $('by').innerHTML=topics.map((t,s)=>{const n=all.filter(q=>q.subject===s).length,o=count('ok',s),b=count('bad',s);
+  return '<button class="sub" data-sub="'+s+'" aria-label="'+t+' 문항만 보기, 맞힘 '+o+', 틀림 '+b+', 전체 '+n+'"><span>'+t+'</span><span class="bar"><i style="width:'+o/n*100+'%"></i><i style="width:'+b/n*100+'%"></i></span><span>'+(o+b)+'/'+n+'</span></button>'}).join('');
+ $('last').innerHTML=last?'<p><b>'+topics[last.s]+' '+last.id+'번</b> '+(last.mark==='ok'?'맞힘':'틀림')+'으로 표시했습니다.</p>'+(last.mark==='bad'?'<a href="./#'+ids[last.s]+'-play">개념 카드 한 판</a>':'')+'<button data-undo="1">되돌리기</button>':'';
  const q=list.find(x=>x.n===current)||list.find(x=>!records[x.key])||list[0];
  $('random').disabled=list.length<2;
  $('grid').innerHTML=list.map(x=>'<button data-n="'+x.n+'" aria-current="'+(q===x)+'" class="'+(records[x.key]==='ok'?'ok':records[x.key]==='bad'?'bad':'')+'">'+x.id+(records[x.key]==='ok'?' ✓':records[x.key]==='bad'?' ×':'')+'</button>').join('');
- if(!q){$('work').textContent='이 조건에 해당하는 문항이 없어요.';return}
+ $('work').style.background=q?'':'var(--bg)';
+ if(!q){$('work').innerHTML='<p class="empty">이 조건에 해당하는 문항이 없습니다.</p>';return}
  current=q.n;
- const s=q.subject;
- $('work').innerHTML='<h2 id="topic" style="--c:'+colors[s]+'">'+topics[s]+' · '+q.id+'번</h2>'+
- (local?'<p class="mute">'+(q.n<=80?'1교시':'2교시 · 교시별 번호로는 '+(q.n-80)+'번')+' · 개인 문제지 순서에 맞춰 표시하세요.</p>':
- '<div class="row">'+link(root+(year-2011)+'/'+q.id,'문제와 해설 열기','btn main')+'</div>')+
- '<div class="row"><button data-result="ok" class="ok">맞힘 ✓</button><button data-result="bad" class="bad">틀림 ×</button><button data-result="new">표시 취소</button></div>'+
- '<a href="./#'+'nfvla'[s]+'">'+topics[s]+' 개념 복습 →</a>'
+ const s=q.subject,mark=records[q.key];$('work').dataset.s=ids[s];
+ $('work').innerHTML='<div class="head"><h2>'+topics[s]+'<br>'+q.id+'번</h2>'+sprite(ids[s],mark==='ok'?'ok':mark==='bad'?'no':'')+'</div>'+
+ (local?'<p class="mute">'+(q.n<=80?'1교시':'2교시, 교시별 번호로는 '+(q.n-80)+'번')+'. 가진 문제지의 순서에 맞춰 표시하세요.</p>':
+ '<a class="go" target="_blank" rel="noopener noreferrer" href="'+root+(year-2011)+'/'+q.id+'">문제와 해설 열기 ↗</a>')+
+ '<div class="row"><button data-result="ok" aria-pressed="'+(mark==='ok')+'">맞혔어요</button><button data-result="bad" aria-pressed="'+(mark==='bad')+'">틀렸어요</button></div>'+
+ (mark?'<button class="undo" data-result="new">'+(mark==='ok'?'맞힘':'틀림')+' 표시 지우기</button>':'')
 }
 $('subjects').innerHTML='<option value="all">전 과목</option>'+topics.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('');
 $('years').onclick=e=>{const b=e.target.closest('[data-year]');if(b)openYear(+b.dataset.year,false)};
 $('subjects').onchange=$('filter').onchange=()=>{current=0;render()};
+$('by').onclick=e=>{const b=e.target.closest('[data-sub]');if(b){$('subjects').value=b.dataset.sub;current=0;render();$('work').scrollIntoView({block:'center'})}};
+$('last').onclick=e=>{if(!e.target.dataset.undo||!last)return;if(last.before)records[last.key]=last.before;else delete records[last.key];current=last.n;last=null;save();render()};
 $('random').onclick=()=>{const a=filtered().filter(q=>q.n!==current);if(a.length){current=a[Math.floor(Math.random()*a.length)].n;render()}};
 $('grid').onclick=e=>{if(e.target.dataset.n){current=+e.target.dataset.n;render();$('work').scrollIntoView({block:'center'})}};
 $('work').onclick=e=>{
  const mark=e.target.dataset.result;if(!mark)return;
  const q=filtered().find(x=>x.n===current);if(!q)return;
+ last=mark==='new'?null:{s:q.subject,id:q.id,n:q.n,key:q.key,mark,before:records[q.key]};
  if(mark==='new')delete records[q.key];else records[q.key]=mark;
  const a=filtered();
  if(mark!=='new')current=(a.find(x=>x.n>q.n&& !records[x.key])||a.find(x=>!records[x.key])||a.find(x=>x.n>q.n)||a[0])?.n||0;
