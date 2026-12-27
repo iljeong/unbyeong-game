@@ -63,5 +63,22 @@ PRACTICE.forEach(([s, q, ans, wrong, why, src], i) => {
 });
 for (const s of subs) if ((used[s] || 0) < 2) bad.push(`실전 연습: ${s} 과목이 2문제보다 적음`);
 console.log(`실전 연습: ${PRACTICE.length}문제`);
+// 게임방
+const { HIDE, NONO, TILES, TERMS, runs } = vm.runInNewContext(readFileSync(new URL('../site/games.js', import.meta.url), 'utf8') + '\n;({HIDE,NONO,TILES,TERMS,runs})');
+if (!uniq(HIDE.map(h => h[0])) || HIDE.some(h => h.length !== 6 || !h.every(text) || !subs.has(h[4]))) bad.push('숨은 그림: 형식 오류');
+if (!uniq(TERMS.map(t => t[0])) || TERMS.some(t => !subs.has(t[1]) || ![0, 1, 2].includes(t[2]) || !text(t[3]))) bad.push('한 장!: 용어 중복 또는 형식 오류');
+for (const s of subs) for (const k of [0, 1, 2]) if (TERMS.filter(t => t[1] === s && t[2] === k).length < 3) bad.push(`한 장!: ${s} ${k}번 종류가 3장보다 적음`);
+for (const [s, name, l] of TILES) if (!subs.has(s) || l.length < 3 || !uniq(l)) bad.push(`타일: ${name} 형식 오류`);
+const same = TILES.flatMap(t => t[2]); if (!uniq(same)) bad.push('타일: 같은 글자의 타일이 있음 ' + same.filter((x, i) => same.indexOf(x) !== i));
+// 줄 논리만으로 끝까지 풀려야 답이 하나이고 찍을 필요가 없다
+const fits = (h, n) => { const o = []; const go = (i, l) => { if (i === h.length || h[0] === 0) { o.push([...l, ...Array(n - l.length).fill(0)]); return; } const need = h.slice(i).reduce((x, y) => x + y + 1, -1); for (let g = 0; l.length + (i ? 1 : 0) + g + need <= n; g++) go(i + 1, [...l, ...Array(g + (i ? 1 : 0)).fill(0), ...Array(h[i]).fill(1)]); }; go(0, []); return o; };
+for (const [s, name, pic] of NONO) {
+  const G = pic.map(r => [...r].map(c => +(c === '#'))), N = G.length, K = G.map(() => Array(N).fill(-1));
+  if (!subs.has(s) || G.some(r => r.length !== N)) { bad.push(`노노그램 ${name}: 크기 오류`); continue; }
+  const col = j => G.map(r => r[j]);
+  for (let change = true; change;) { change = false; for (let i = 0; i < N * 2; i++) { const row = i < N, k = row ? i : i - N, get = j => row ? K[k][j] : K[j][k]; const f = fits(runs(row ? G[k] : col(k)), N).filter(l => l.every((v, j) => get(j) < 0 || get(j) === v)); for (let j = 0; j < N; j++) if (get(j) < 0 && f.every(l => l[j] === f[0][j])) { if (row) K[k][j] = f[0][j]; else K[j][k] = f[0][j]; change = true; } } }
+  const left = K.flat().filter(v => v < 0).length; if (left) bad.push(`노노그램 ${name}: ${left}칸이 논리로 정해지지 않음`);
+}
+console.log(`게임방: 숨은 그림 ${HIDE.length}, 노노그램 ${NONO.length}, 타일 묶음 ${TILES.length}, 용어 카드 ${TERMS.length}`);
 if (bad.length) { console.error('\n오류 ' + bad.length + '개\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log(`합계 ${total}장, 오류 없음`);

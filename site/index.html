@@ -13,7 +13,7 @@ h1,h2,h3,.j{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-h
 p{margin:0}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .w{max-width:760px;margin:auto;padding:16px}
-[data-s=n]{--c:#f7a8b8;--d:#d8456b}[data-s=f]{--c:#8fd0f5;--d:#2277b8}[data-s=v]{--c:#ff9274;--d:#c33421}[data-s=l]{--c:#ffd44d;--d:#d97a1c}[data-s=a]{--c:#7fd8c0;--d:#12806b}[data-s=all]{--c:#dcc3ec;--d:#7d4aa3}[data-s=ex]{--c:#cfe07a;--d:#5a6d0e}
+[data-s=n]{--c:#f7a8b8;--d:#d8456b}[data-s=f]{--c:#8fd0f5;--d:#2277b8}[data-s=v]{--c:#ff9274;--d:#c33421}[data-s=l]{--c:#ffd44d;--d:#d97a1c}[data-s=a]{--c:#7fd8c0;--d:#12806b}[data-s=all]{--c:#dcc3ec;--d:#7d4aa3}[data-s=ex]{--c:#cfe07a;--d:#5a6d0e}[data-s=game]{--c:#b9c4ff;--d:#4450b8}
 svg{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 홈 */
@@ -28,7 +28,7 @@ svg{display:block}
 .foot{padding:14px 16px 22px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:14px;color:var(--dim)}
 .link{text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}
 @media(min-width:900px){.bands{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(420px,1fr)}.band{grid-template-columns:1fr;align-content:space-between;padding:24px 20px}.band svg{width:100%;height:auto;max-width:240px;margin:0 auto -40px}}
-.ex{text-decoration:none;min-height:100px}@media(min-width:900px){.bands{grid-template-rows:auto minmax(420px,1fr) auto}.ex{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 124px;align-content:center;padding-block:14px}.ex svg{width:124px;margin:0 0 -22px}}
+.ex{text-decoration:none;min-height:100px}@media(min-width:900px){.bands{grid-template-rows:auto minmax(420px,1fr) auto auto}.ex{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 124px;align-content:center;padding-block:14px}.ex svg{width:124px;margin:0 0 -22px}}
 /* 과목 */
 .full{min-height:100%;background:var(--c)}.top{display:flex;align-items:center;gap:10px;color:var(--k)}
 .x{width:44px;height:44px;font-size:24px;flex:none;border-radius:50%}
@@ -68,7 +68,7 @@ svg{display:block}
 <main id="app"><div class="w"><h1>언병 5과목 게임</h1><p>불러오는 중</p></div></main>
 <script src="cards.js?v=2"></script>
 <script src="practice.js?v=1"></script>
-<script src="sprites.js?v=2"></script>
+<script src="sprites.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -96,7 +96,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 /* v1(순번 ID) 기록을 v2(내용 ID)로 한 번만 옮긴다. 표는 첫 배포판의 카드 순서이므로 고치지 말 것 */
 const V1={"n-aph":"1y9iix6 1c8zsql gv6mg6 14xok1k z7mcto 79ahup 6zbl9d ceto4a","n-dys":"1llz9oa id30gg 1b4qa10 1yqrj5z lydh2h 1ncgu35","n-dem":"112kufu o4lw4f 1hsmjzl wja1uc 1e4w3yu wmcvxs","n-swl":"1997l43","n-tx":"1o4cfsm 1regbtn","n-cn":"6jvccn","n-alx":"pdm5z1 199lcie h7ifnb v4re10 dt7lj8 1vvg957","n-att":"1iq2y0f 1bsmvw 18ptyq2 ssb1bl","n-ord":"1bppi7d 1aij7sr gv170u","n-ox":"1q56niu syqfk9 1ximyly 8subg7 5p4hyc das8ec nr3bkb 1l3lil7","n-num":"f8akrx l36ehs","f-cau":"aidj23 27f4lh 1wn5yfk 15ts7kp hini8w 1a00sfl","f-rip":"bo9zof by9lde c8972d aabz7k","f-gui":"1tgj2pn m584bg 1s65ph i2xuwz 1iaepkb","f-aty":"1lmdeei 1hoy89z 1eq13lh ms3rlq 12jhz89 1fecs88","f-code":"1kw5n93 45zyx1 s0dih2 bbln5l gmezfj 3c15u4","f-who":"mzfwcl 1kjps5p 1pdmuj2 vtd9lq l2v09f b20bwn b461dm","f-prg":"1fszo9e","f-ord":"1hmqpyh 1ntuwn0 1lubx36 1tkhhxc pc8j1q","f-ox":"jkkqve ry50it 1kjtuar 5zbgqv ubij48 120h8z2 u84bly jywig3","f-num":"wpoox4 1s074jn 1sdvxr 1lq3vx6 yb94vv t8w051","v-org":"1jo7oh8 1pz3qf dredd8 cd4yl6 55vhpd 1ujjwn7 kq8wgi 1mi2rsf","v-fun":"1er93j0 1x9z0r3 18u0nsc 188k39c tgtk8v vg115i","v-thy":"1512str","v-mus":"125o3ch","v-tst":"n8wcjx 3n715d","v-grb":"9ip3c9","v-reg":"1x1jo0r rhdd1e 1u5vw2j","v-ala":"jlszt4 18pfhrx 1shlu2u","v-ord":"l4m001","v-ox":"1x0c8lz cxtmlu 1vjtmk djwmvl 1djdzn7 1v8wn8l 1uagpf9 y6x4pm","v-num":"1s2snbf tovbm1 1hqvjjd kw5o7z 1ulkkj6 16kpo5","l-dx":"qifct3 qwo6p 1qr0jwu w583nj qpu238 7iwxgq","l-mil":"1wq4jyt tjtjp7 syo4f6 14uaelt","l-int":"1sm515l 5hfdda 1x3bkhv","l-ges":"veivq9 1nlto8c 11rfh5j","l-t1":"bjxotv laf2dy","l-t2":"5g6qdw","l-meta":"1ne92y3","l-exp":"pvd19u","l-ord":"97vf8j 1icyjdd bfxnyo 14wzdzz 4saba0","l-ox":"fsy5bb nlu0vy og6226 6mzko1 rlfadd 1fq5fyu 5sotic","l-num":"1op4qxz 1vypn5y ip3bui ihstnh","a-age":"1jj4suw 1if6e30 1j9575x 1jt4ejv dmv0pv dwumeu egttss 1kx2tbr 1hb7zb4","a-pat":"191a0wc 1u272gc mew6w8 1y9zky9 1hcwqou qxchrb 5qxlaj 1wt76sv","a-mot":"b089mk 16oa13e 15c2qef 16jkl37","a-hl":"1kvhd9z 11xzgub 1p9rp6k","a-app":"1f88t84 gxggzw 1abu4qa utud6o kvhlrk mv3rue","a-gen":"199xhpa","a-str":"mfg22s","a-ear":"1mg2z3 1uh0k4m kzplbr 1yryqh","a-ord":"1oj2q75 uq1tyu bdcfz3 1rx84hu 4sx0xz","a-ox":"1lisrs6 1u2fipt 5i5lp 1ju8fad mm44dm 1vme207 1vwz4xe","a-num":"6mr13y 162ik0g 1svobu8 lxmiit k8uocp l8ta3o"};
 const fromV1=p=>{const c={};for(const[k,v]of Object.entries(p.c||{})){const m=k.match(/^(.+)-(\d+)$/),h=m&&V1[m[1]]?.split(' ')[m[2]];if(h)c[m[1]+'-'+h]=v}return{...p,c}};
-try{const v2=localStorage.getItem(KEY),v1=localStorage.getItem('unbyeong-v1');if(v2)P=valid(JSON.parse(v2));else if(v1){P=valid(fromV1(JSON.parse(v1)));save()}}catch(e){}
+const readP=()=>{try{const v2=localStorage.getItem(KEY),v1=localStorage.getItem('unbyeong-v1');if(v2)P=valid(JSON.parse(v2));else if(v1){P=valid(fromV1(JSON.parse(v1)));save()}}catch(e){}};readP();
 const isDue=id=>P.c[id]&&P.c[id][1]<=day();
 const stat=s=>{const a=BY[s];return{n:a.length,one:a.filter(i=>P.c[i]?.[0]===1).length,two:a.filter(i=>P.c[i]?.[0]>1).length,due:a.filter(isDue).length}};
 const sub=id=>SUBJECTS.find(s=>s.id===id)||(id==='ex'?{id,name:'실전 연습',hint:''}:{id:'all',name:'전 과목',hint:''});
@@ -146,7 +146,7 @@ const grade=(ok,pick)=>{const c=C[S.q[S.i]],first=S.i<S.base,now=Date.now(),sec=
 /* 화면 */
 const solved=()=>{try{return Object.values(JSON.parse(localStorage.getItem('unbyeong-exam-v1'))?.records||{}).filter(x=>x==='ok'||x==='bad').length}catch(e){return 0}};
 const home=()=>{const due=CARDS.filter(isDue).length,ex=PRS.filter(i=>P.c[i]).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${CARDS.length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
-<div class="bands"><a class="band ex" data-s="all" href="exam.html"><div><h2>국가고시 기출</h2><p>${solved()?`푼 문항 ${solved()}개, 이어서 풀기`:'2급 언어재활사 연도별 연습'}</p></div>${sprite('all')}</a>${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}<button class="band ex" data-s="ex" data-a="prac"><div><h2>실전 연습</h2><p>${ex?`${PRS.length}문제 중 ${ex}문제 풀어 봄`:`직접 만든 5지선다 ${PRS.length}문제`}</p></div>${sprite('ex')}</button></div>
+<div class="bands"><a class="band ex" data-s="all" href="exam.html"><div><h2>국가고시 기출</h2><p>${solved()?`푼 문항 ${solved()}개, 이어서 풀기`:'2급 언어재활사 연도별 연습'}</p></div>${sprite('all')}</a>${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}<a class="band ex" data-s="game" href="play.html"><div><h2>게임방</h2><p>숨은 그림, 노노그램, 타일, 카드 게임</p></div>${sprite('game')}</a><button class="band ex" data-s="ex" data-a="prac"><div><h2>실전 연습</h2><p>${ex?`${PRS.length}문제 중 ${ex}문제 풀어 봄`:`직접 만든 5지선다 ${PRS.length}문제`}</p></div>${sprite('ex')}</button></div>
 <div class="foot"><button class="link" data-a="fix">PDF에서 고친 내용 ${FIXES.length}가지</button><span style="align-self:center">이 기기에만 저장됨</span></div></div>`};
 const subject=()=>{const s=sub(S.s),t=stat(s.id),x=Object.entries(P.x).filter(([k])=>k.startsWith(s.id+'|')).sort((a,b)=>b[1]-a[1]).slice(0,3);
  return`<div class="full" data-s="${s.id}"><div class="w"><div class="top"><button class="x" data-a="home" aria-label="과목 목록으로">←</button></div>
@@ -230,6 +230,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||S.v!=='pla
 const [hashSub,hashGo]=location.hash.slice(1).split('-');
 if(SUBJECTS.some(s=>s.id===hashSub)){S={v:'sub',s:hashSub};if(hashGo==='play')start(hashSub);history.replaceState(null,'',location.pathname)}
 draw();
-addEventListener('pageshow',e=>{if(e.persisted&&S.v==='home')draw()});
+addEventListener('pageshow',e=>{if(e.persisted){readP();if(S.v==='home')draw()}});
 }
 </script></body></html>

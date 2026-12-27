@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>게임방 · 언병 5과목</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#2a1730;--soft:#eef0fd;--line:#aab2dd;--dim:#5b5470;--ok:#0c705a;--no:#b0261d;--k:#2a1730}
+@media(prefers-color-scheme:dark){:root{--bg:#24142c;--ink:#fbeef4;--soft:#38294f;--line:#6d5f95;--dim:#cdc2dc}}
+*{box-sizing:border-box;min-width:0}html,body{min-height:100%}
+body{margin:0;background:#b9c4ff;color:var(--k);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,.j{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}p{margin:0}svg{display:block}
+main{max-width:760px;margin:auto;padding:16px}
+[data-s=n]{--c:#f7a8b8;--d:#b32d52}[data-s=f]{--c:#8fd0f5;--d:#1d659c}[data-s=v]{--c:#ff9274;--d:#b02d1c}[data-s=l]{--c:#ffd44d;--d:#8f4808}[data-s=a]{--c:#7fd8c0;--d:#0e6654}
+button,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}button:disabled{cursor:default}
+:is(button,a,summary):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px;min-height:48px}.top h1{font-size:24px;flex:1}.top .r{font:400 18px Jua,sans-serif;flex:none}
+.x{width:44px;height:44px;font-size:24px;display:grid;place-items:center;color:inherit;text-decoration:none;flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 130px;align-items:end;overflow:hidden}.hero h1{font-size:38px}.hero>div{padding-bottom:18px}.hero svg{width:150px;margin:0 -10px -14px}
+.card{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;margin-bottom:12px}
+.go{display:block;width:100%;background:#4450b8;color:#fff;font:400 20px Jua,sans-serif;padding:13px;border-radius:16px;min-height:52px;text-align:center;text-decoration:none}
+.go.s{background:var(--soft);color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dim{color:var(--dim);font-size:14px}.msg{min-height:50px;margin:10px 0}
+details{margin-top:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}details ul{margin:0;padding-left:20px}
+/* 고르기 */
+.pickg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.pickg button{background:var(--bg);color:var(--ink);border-radius:22px;padding:16px;text-align:left;display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center}
+.pickg svg{width:92px;height:92px;border-radius:14px}.pickg h2{font-size:23px;margin-bottom:4px}
+/* 숨은 그림 */
+#scene{width:100%;border-radius:18px;background:#fdf1d3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#scene g.o{fill:none;stroke:#6a5140;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+#scene .hit{fill:transparent;stroke:none}#scene .got{stroke:#b0261d}#scene .ring{fill:none;stroke:#b0261d;stroke-width:3}
+#scene .blink{animation:bl .5s 6 alternate}@keyframes bl{to{stroke:#b0261d;stroke-width:4}}
+.stick{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 18px #2a173026;margin:12px 0 0}
+.stick{padding:14px 16px}.stick .msg{margin:4px 0 8px}.stick .go{font-size:17px;min-height:44px;padding:8px}.clue{font-size:18px;font-weight:600;line-height:1.4}
+/* 노노그램 */
+#board{display:grid;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board .ch{font-size:13px;line-height:1.15;text-align:center;align-self:end;padding-bottom:4px}#board .ch b,#board .rh b{font-weight:600}
+#board .rh{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:13px;padding-right:6px}
+#board .fit{opacity:.4}#board .lock{background:#4450b8;color:#fff;border-radius:8px;font:400 14px Jua,sans-serif;margin:2px 4px 2px 0;justify-content:center;padding:0}
+#board .c{aspect-ratio:1;background:var(--soft);border:.5px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--dim);touch-action:none;cursor:pointer}
+#board .c.f{background:var(--ink)}#board .c.e{background:var(--no);color:#fff}#board .bt{border-top:2px solid var(--ink)}#board .bl{border-left:2px solid var(--ink)}
+#board.done .c{border-color:transparent;background:transparent}#board.done .c.f{background:var(--d)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;margin:12px 0}.seg button{min-height:44px;border-radius:11px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.lv button{background:var(--c);color:var(--k);border-radius:18px;padding:14px;text-align:left;min-height:96px}
+dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,460px);background:var(--bg);color:var(--ink);max-height:88vh}dialog::backdrop{background:#2a1730b3}
+.o{display:block;width:100%;border:2px solid var(--line);border-radius:14px;padding:11px 14px;min-height:50px;text-align:left;margin-top:8px}.o.y{background:var(--ok);border-color:var(--ok);color:#fff}.o.n{background:var(--no);border-color:var(--no);color:#fff}
+/* 타일 */
+.felt{background:#2f3a8f;color:#fff;border-radius:22px;padding:14px;min-height:130px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.felt .set{background:#ffffff1f;border-radius:14px;padding:8px;text-align:left;max-width:100%}.felt .set.can{outline:3px dashed #ffd44d}.felt small{display:block;font-size:13px;margin-bottom:5px}
+.ts{display:flex;flex-wrap:wrap;gap:6px}
+.t{background:#fffaf0;color:var(--d);border-radius:9px;padding:8px 9px;min-height:46px;min-width:42px;font-weight:600;font-size:15px;line-height:1.25;box-shadow:0 3px 0 #cbbfa6;display:inline-grid;place-items:center;text-align:center;border-bottom:4px solid var(--c)}
+.t[aria-pressed=true]{transform:translateY(-6px);outline:3px solid #ffd44d;box-shadow:0 8px 0 #cbbfa666}.set .t{min-height:36px;padding:5px 7px;font-size:14px}
+.new{animation:pop .35s}@keyframes pop{from{transform:scale(.6)}}
+/* 카드 */
+.tbl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px}
+.pc{border-radius:14px;padding:10px;width:128px;min-height:172px;background:var(--c,#fff);color:var(--k);border:5px solid #fff;box-shadow:0 5px 14px #2a173040;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.pc b{font:400 20px/1.2 Jua,sans-serif}.pc small{font-size:13px;line-height:1.35}
+.op{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.op svg{width:58px}.op i{width:16px;height:24px;border-radius:4px;background:#4450b8;border:2px solid #fff;margin-right:-8px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.hc{min-height:78px;border-radius:12px;padding:8px;background:var(--soft);border:2px solid var(--line);font-weight:600;font-size:15px;line-height:1.3;text-align:center}
+.hc.k{background:var(--c);color:var(--k);border-color:var(--d)}.hc.w{background:#2a1730;color:#fff;border-color:#2a1730}.hc small{display:block;font-weight:400;font-size:13px}
+.hc:disabled{opacity:.6}.call{background:#ffd44d;color:var(--k)}.call[aria-pressed=true]{background:var(--ok);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main><dialog id="dlg"></dialog>
+<script src="cards.js?v=2"></script><script src="sprites.js?v=3"></script><script src="games.js?v=1"></script><script src="play.js?v=1"></script>
+</body></html>
