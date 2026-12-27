@@ -64,8 +64,12 @@ PRACTICE.forEach(([s, q, ans, wrong, why, src], i) => {
 for (const s of subs) if ((used[s] || 0) < 2) bad.push(`실전 연습: ${s} 과목이 2문제보다 적음`);
 console.log(`실전 연습: ${PRACTICE.length}문제`);
 // 게임방
-const { HIDE, NONO, TILES, TERMS, runs } = vm.runInNewContext(readFileSync(new URL('../site/games.js', import.meta.url), 'utf8') + '\n;({HIDE,NONO,TILES,TERMS,runs})');
-if (!uniq(HIDE.map(h => h[0])) || HIDE.some(h => h.length !== 6 || !h.every(text) || !subs.has(h[4]))) bad.push('숨은 그림: 형식 오류');
+const { NONO, TILES, TERMS, runs, reviewCards } = vm.runInNewContext(src + readFileSync(new URL('../site/games.js', import.meta.url), 'utf8') + '\n;({NONO,TILES,TERMS,runs,reviewCards})');
+reviewCards().forEach(c => {
+  const at = `게임 복습 ${c.it[0]}`;
+  if (ids.has(c.id)) bad.push(`${at}: 카드 ID가 ${ids.get(c.id)}와 같음`); ids.set(c.id, at);
+  if (c.k === 'quiz' && (!uniq([c.it[1], ...c.it[2]]) || c.it[2].length !== 4)) bad.push(at + ': 보기 5개가 서로 달라야 함');
+});
 if (!uniq(TERMS.map(t => t[0])) || TERMS.some(t => !subs.has(t[1]) || ![0, 1, 2].includes(t[2]) || !text(t[3]))) bad.push('한 장!: 용어 중복 또는 형식 오류');
 for (const s of subs) for (const k of [0, 1, 2]) if (TERMS.filter(t => t[1] === s && t[2] === k).length < 3) bad.push(`한 장!: ${s} ${k}번 종류가 3장보다 적음`);
 for (const [s, name, l] of TILES) if (!subs.has(s) || l.length < 3 || !uniq(l)) bad.push(`타일: ${name} 형식 오류`);
@@ -79,6 +83,6 @@ for (const [s, name, pic] of NONO) {
   for (let change = true; change;) { change = false; for (let i = 0; i < N * 2; i++) { const row = i < N, k = row ? i : i - N, get = j => row ? K[k][j] : K[j][k]; const f = fits(runs(row ? G[k] : col(k)), N).filter(l => l.every((v, j) => get(j) < 0 || get(j) === v)); for (let j = 0; j < N; j++) if (get(j) < 0 && f.every(l => l[j] === f[0][j])) { if (row) K[k][j] = f[0][j]; else K[j][k] = f[0][j]; change = true; } } }
   const left = K.flat().filter(v => v < 0).length; if (left) bad.push(`노노그램 ${name}: ${left}칸이 논리로 정해지지 않음`);
 }
-console.log(`게임방: 숨은 그림 ${HIDE.length}, 노노그램 ${NONO.length}, 타일 묶음 ${TILES.length}, 용어 카드 ${TERMS.length}`);
+console.log(`게임방: 노노그램 ${NONO.length}, 타일 묶음 ${TILES.length}, 용어 카드 ${TERMS.length}`);
 if (bad.length) { console.error('\n오류 ' + bad.length + '개\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log(`합계 ${total}장, 오류 없음`);

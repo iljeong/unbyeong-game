@@ -23,13 +23,6 @@ details{margin-top:4px}summary{min-height:44px;display:flex;align-items:center;c
 .pickg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .pickg button{background:var(--bg);color:var(--ink);border-radius:22px;padding:16px;text-align:left;display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center}
 .pickg svg{width:92px;height:92px;border-radius:14px}.pickg h2{font-size:23px;margin-bottom:4px}
-/* 숨은 그림 */
-#scene{width:100%;border-radius:18px;background:#fdf1d3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#scene g.o{fill:none;stroke:#6a5140;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
-#scene .hit{fill:transparent;stroke:none}#scene .got{stroke:#b0261d}#scene .ring{fill:none;stroke:#b0261d;stroke-width:3}
-#scene .blink{animation:bl .5s 6 alternate}@keyframes bl{to{stroke:#b0261d;stroke-width:4}}
-.stick{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 18px #2a173026;margin:12px 0 0}
-.stick{padding:14px 16px}.stick .msg{margin:4px 0 8px}.stick .go{font-size:17px;min-height:44px;padding:8px}.clue{font-size:18px;font-weight:600;line-height:1.4}
 /* 노노그램 */
 #board{display:grid;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #board .ch{font-size:13px;line-height:1.15;text-align:center;align-self:end;padding-bottom:4px}#board .ch b,#board .rh b{font-weight:600}
@@ -60,5 +53,5 @@ dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,460px);background
 .hc:disabled{opacity:.6}.call{background:#ffd44d;color:var(--k)}.call[aria-pressed=true]{background:var(--ok);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"></main><dialog id="dlg"></dialog>
-<script src="cards.js?v=2"></script><script src="sprites.js?v=3"></script><script src="games.js?v=1"></script><script src="play.js?v=2"></script>
+<script src="cards.js?v=2"></script><script src="sprites.js?v=3"></script><script src="games.js?v=2"></script><script src="play.js?v=3"></script>
 </body></html>

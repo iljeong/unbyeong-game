@@ -68,6 +68,7 @@ svg{display:block}
 <main id="app"><div class="w"><h1>언병 5과목 게임</h1><p>불러오는 중</p></div></main>
 <script src="cards.js?v=2"></script>
 <script src="practice.js?v=1"></script>
+<script src="games.js?v=2"></script>
 <script src="sprites.js?v=3"></script>
 <script>
 {
@@ -86,6 +87,8 @@ for(const s of SUBJECTS){BY[s.id]=[];for(const g of s.g){
 const CARDS=Object.keys(C),PR={};
 for(const[s,q,a,w,y,src]of PRACTICE){const g={id:'pr',m:'quiz',t:'가장 알맞은 것을 고르세요'},id=cardId(s,g,[q]);C[id]={id,s,g,m:'quiz',k:'quiz',it:[q,a,w,y],src:SOURCES[src]};(PR[s]||=[]).push(id)}
 const PRS=Object.values(PR).flat();
+/* 게임방에서 놓친 개념: 틀렸을 때만 기록이 생겨 오늘 복습에 함께 나온다 */
+const REV=[...CARDS];for(const c of reviewCards()){C[c.id]=c;REV.push(c.id)}
 const ansText=c=>({quiz:()=>c.it[1],case:()=>c.it[0],pick:()=>c.g.b[c.it[1]],order:()=>c.it[1].join(' → '),ox:()=>c.it[1]?'O':'X',num:()=>c.it[1],match:()=>c.it.map(p=>p.join(': ')).join(' / ')})[c.k]();
 const why=c=>c.k==='match'?'':c.it[c.k==='num'||c.k==='quiz'?3:2];
 const label=c=>c.k==='match'?c.g.t:c.k==='case'?c.it[1][2]:c.it[0];
@@ -103,7 +106,7 @@ const sub=id=>SUBJECTS.find(s=>s.id===id)||(id==='ex'?{id,name:'실전 연습',h
 /* 한 판 만들기 */
 // 먼저 틀린 카드, 같은 단계에서는 복습일이 오래 지난 카드부터
 const dueOrder=(a,b)=>Number(P.c[a][0]>0)-Number(P.c[b][0]>0)||P.c[a][1]-P.c[b][1];
-const build=(s,mode)=>{const all=CARDS,d=all.filter(isDue);let ids=s==='all'?(d.length?d:all):BY[s].filter(i=>!mode||C[i].m===mode);ids=shuf(ids);
+const build=(s,mode)=>{const all=CARDS,d=REV.filter(isDue);let ids=s==='all'?(d.length?d:all):BY[s].filter(i=>!mode||C[i].m===mode);ids=shuf(ids);
  const due=ids.filter(isDue).sort(dueOrder),fresh=ids.filter(i=>!P.c[i]),rest=ids.filter(i=>P.c[i]&&!isDue(i)).sort((a,b)=>P.c[a][1]-P.c[b][1]);
  const out=[],cnt={};const add=(l,max,cap)=>{for(const i of l){if(out.length>=max)return;const k=C[i].s+C[i].g.id;if(out.includes(i)||(cnt[k]||0)>=cap)continue;out.push(i);cnt[k]=(cnt[k]||0)+1}};
  add(due,s==='all'?N:4,9);add(fresh,N,1);add(fresh,N,2);add(fresh,N,9);add(due,N,9);add(rest,N,9);return shuf(out)};
@@ -145,8 +148,8 @@ const grade=(ok,pick)=>{const c=C[S.q[S.i]],first=S.i<S.base,now=Date.now(),sec=
  S.done={ok,pick,pt:first?pt:0};save();draw();const n=$('#next');n?.focus({preventScroll:true});n?.scrollIntoView({block:'nearest'})};
 /* 화면 */
 const solved=()=>{try{return Object.values(JSON.parse(localStorage.getItem('unbyeong-exam-v1'))?.records||{}).filter(x=>x==='ok'||x==='bad').length}catch(e){return 0}};
-const home=()=>{const due=CARDS.filter(isDue).length,ex=PRS.filter(i=>P.c[i]).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${CARDS.length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
-<div class="bands"><a class="band ex" data-s="all" href="exam.html"><div><h2>국가고시 기출</h2><p>${solved()?`푼 문항 ${solved()}개, 이어서 풀기`:'2급 언어재활사 연도별 연습'}</p></div>${sprite('all')}</a>${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}<a class="band ex" data-s="game" href="play.html"><div><h2>게임방</h2><p>숨은 그림, 노노그램, 타일, 카드 게임</p></div>${sprite('game')}</a><button class="band ex" data-s="ex" data-a="prac"><div><h2>실전 연습</h2><p>${ex?`${PRS.length}문제 중 ${ex}문제 풀어 봄`:`직접 만든 5지선다 ${PRS.length}문제`}</p></div>${sprite('ex')}</button></div>
+const home=()=>{const due=REV.filter(isDue).length,ex=PRS.filter(i=>P.c[i]).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${CARDS.length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
+<div class="bands"><a class="band ex" data-s="all" href="exam.html"><div><h2>국가고시 기출</h2><p>${solved()?`푼 문항 ${solved()}개, 이어서 풀기`:'2급 언어재활사 연도별 연습'}</p></div>${sprite('all')}</a>${SUBJECTS.map(s=>{const t=stat(s.id);return`<button class="band" data-a="sub" data-s="${s.id}"><div><h2>${s.name}</h2><p>${s.hint}</p><div class="bar"><i style="width:${t.two/t.n*100}%"></i><i style="width:${t.one/t.n*100}%"></i></div><p>맞힌 카드 ${t.one+t.two}/${t.n}</p></div>${sprite(s.id)}</button>`}).join('')}<a class="band ex" data-s="game" href="play.html"><div><h2>게임방</h2><p>노노그램, 타일 모으기, 한 장!</p></div>${sprite('game')}</a><button class="band ex" data-s="ex" data-a="prac"><div><h2>실전 연습</h2><p>${ex?`${PRS.length}문제 중 ${ex}문제 풀어 봄`:`직접 만든 5지선다 ${PRS.length}문제`}</p></div>${sprite('ex')}</button></div>
 <div class="foot"><button class="link" data-a="fix">PDF에서 고친 내용 ${FIXES.length}가지</button><span style="align-self:center">이 기기에만 저장됨</span></div></div>`};
 const subject=()=>{const s=sub(S.s),t=stat(s.id),x=Object.entries(P.x).filter(([k])=>k.startsWith(s.id+'|')).sort((a,b)=>b[1]-a[1]).slice(0,3);
  return`<div class="full" data-s="${s.id}"><div class="w"><div class="top"><button class="x" data-a="home" aria-label="과목 목록으로">←</button></div>
@@ -160,7 +163,7 @@ const prac=()=>{const due=PRS.filter(isDue).length;return`<div class="full" data
 <div class="card"><button class="go" data-a="start" data-s="ex">섞어서 10문제</button>${due?`<button class="more" style="margin:10px 0 0;color:var(--ink)" data-a="start" data-s="ex" data-m="due">다시 풀 문제 ${due}개</button>`:''}
 <div class="modes">${SUBJECTS.map(s=>`<button data-a="start" data-s="ex" data-m="${s.id}"><b>${s.name}</b><small>맞힌 문제 ${PR[s.id].filter(i=>P.c[i]?.[0]>0).length}/${PR[s.id].length}</small></button>`).join('')}</div>
 <div class="sec"><h3>문제 안내</h3><p>실제 기출이 아니라 개념을 바탕으로 직접 만든 문제입니다. 해설에서 근거 자료를 볼 수 있습니다.</p></div></div></div></div>`};
-const from=c=>c.k==='quiz'?`<p class="fx">${c.src?`근거: <a style="color:inherit" target="_blank" rel="noopener" href="${esc(c.src[1])}">${esc(c.src[0])}</a>`:'근거: 계산으로 확인'}</p>`:'';
+const from=c=>c.k==='quiz'&&!c.gm?`<p class="fx">${c.src?`근거: <a style="color:inherit" target="_blank" rel="noopener" href="${esc(c.src[1])}">${esc(c.src[0])}</a>`:'근거: 계산으로 확인'}</p>`:'';
 const fb=c=>{const d=S.done;if(!d)return'';let t='';
  if(!d.ok&&d.pick&&c.k==='case'){const o=c.g.i.find(x=>x[0]===d.pick);if(o)t=`<p><b>${esc(o[0])}</b>: ${esc(o[2])}</p>`}
  const f=FIXES.find(x=>x.id===c.f);
@@ -176,7 +179,7 @@ const play=()=>{const c=C[S.q[S.i]],d=S.done;let b='';const s=c.s;
  if(c.k==='order'){const w=c.it[1];b=`<p class="item">${esc(c.it[0])}</p><div class="slots">${w.map((_,i)=>{const v=S.pl[i];return`<button class="slot ${d?(v===w[i]?'y':'n'):''}" data-a="undo" data-i="${i}" ${d||!v?'disabled':''}><b>${i+1}</b>${v?esc(v):''}</button>`}).join('')}</div>${d?'':`<div class="pool">${S.o.map((x,i)=>S.pl.includes(x)?'':`<button class="o" data-a="put" data-i="${i}">${esc(x)}</button>`).join('')}</div>${S.pl.length===w.length?'<button class="go" data-a="check">확인</button>':''}`}`}
  if(c.k==='match'){b=`<div class="mt">${c.it.map((p,i)=>{const r=S.o[i],rh=S.hit.includes(r),lh=S.hit.includes(p[1]);return`<button class="o ${lh?'y':S.sel===i?'sel':''}" data-a="left" data-i="${i}" aria-pressed="${S.sel===i}" ${lh||d?'disabled':''}>${esc(p[0])}</button><button class="o ${rh?'y':S.bad===i?'n':''}" data-a="right" data-i="${i}" ${rh||d?'disabled':''}>${esc(r)}</button>`}).join('')}</div>`}
  return`<div class="full" data-s="${s}"><div class="w"><div class="top"><button class="x" data-a="quit" aria-label="그만하기">✕</button><div class="dots" role="img" aria-label="${S.base}문제 중 ${Math.min(S.i+1,S.base)}번째">${Array.from({length:S.base},(_,i)=>`<i class="${S.res[i]===1?'y':S.fixed.has(S.q[i])?'fixed':S.res[i]===0?'n':i===S.i?'on':''}"></i>`).join('')}</div><span class="j" style="font-size:20px">${S.score}점</span></div>
-<div class="face"><p class="t">${retry?`오답 복습 · ${S.fixed.size}/${Object.keys(S.miss).length}장 해결<br>점수 변동 없음`:c.k==='quiz'?'실전 연습':MODE[c.m][0]}</p>${sprite(s,d?(d.ok?'ok':'no'):'')}</div>
+<div class="face"><p class="t">${retry?`오답 복습 · ${S.fixed.size}/${Object.keys(S.miss).length}장 해결<br>점수 변동 없음`:c.gm?'게임에서 놓친 개념':c.k==='quiz'?'실전 연습':MODE[c.m][0]}</p>${sprite(s,d?(d.ok?'ok':'no'):'')}</div>
 <div class="card"><h2 class="q">${esc(c.g.t)}</h2>${b}${fb(c)}</div></div></div>`};
 const recap=c=>{
  const m=S.miss[c.id],fixed=S.fixed.has(c.id);
@@ -190,7 +193,7 @@ const recap=c=>{
 const end=()=>{const ok=S.res.filter(Boolean).length,mi=S.q.slice(0,S.base).filter((_,i)=>!S.res[i]).map(i=>C[i]),s=S.s;
  const left=mi.filter(c=>!S.fixed.has(c.id)),done=mi.filter(c=>S.fixed.has(c.id));
  const by=s==='ex'&&!S.mode?SUBJECTS.map(x=>{const a=S.q.slice(0,S.base).map((i,k)=>[C[i].s,S.res[k]]).filter(y=>y[0]===x.id);return`<li>${x.name} ${a.filter(y=>y[1]).length}/${a.length}</li>`}).join(''):'';
- const more=s==='ex'&&S.mode==='due'&&!PRS.some(isDue)?undefined:S.s==='all'&&!S.mode&&!CARDS.some(isDue)?'mixed':S.mode;
+ const more=s==='ex'&&S.mode==='due'&&!PRS.some(isDue)?undefined:S.s==='all'&&!S.mode&&!REV.some(isDue)?'mixed':S.mode;
  return`<div class="full" data-s="${s}"><div class="w"><div class="top"><button class="x" data-a="home" aria-label="과목 목록으로">←</button></div><div class="hero"><div style="padding-bottom:18px"><h1>${ok===S.base?'한 번에 다 맞혔어요':'한 판 끝'}</h1><p>${esc(sub(s).name)}</p></div>${sprite(s,left.length?'no':'ok')}</div>
 <div class="card"><div class="res"><div><span class="big">${ok}/${S.base}</span><p>한 번에 맞힘</p></div><div><span class="big">${S.score}</span><p>점수</p></div></div>
 <button class="go" data-a="start" data-s="${s}" ${more?`data-m="${more}"`:''}>${more===S.mode?'한 판 더':s==='ex'?'섞어서 10문제':'전 과목 7문제'}</button>
@@ -201,7 +204,7 @@ ${mi.length?`<div class="sec"><h3>오답 ${mi.length}장 중 ${done.length}장 �
 const fix=()=>`<div class="w"><div class="top" style="color:inherit"><button class="x" data-a="home" aria-label="과목 목록으로">←</button><h1 style="font-size:26px">PDF에서 고친 내용</h1></div><p style="margin:12px 0">게임에는 고친 내용으로 나옵니다. 근거 링크가 없는 항목은 일반 지식으로 고쳤으니 교재로 확인하세요.</p>
 ${FIXES.map(f=>`<div class="fix"><small>${sub(f.s).name}</small><p><s>${esc(f.was)}</s></p><p><b>${esc(f.now)}</b></p>${f.src?`<a href="${f.src[1]}">${esc(f.src[0])}</a>`:''}</div>`).join('')}
 <div class="sec"><h3>문제로 내지 않은 내용</h3><ul>${LEFTOUT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-<div class="sec"><h3>기록</h3>${S.ask?'<p>모든 과목과 실전 연습의 기록이 지워집니다. 기출 풀이 표시는 남습니다.</p><button class="link" data-a="wipe">지우기</button> <button class="link" data-a="keep">취소</button>':'<button class="link" data-a="ask">학습 기록 지우기</button>'}</div></div>`;
+<div class="sec"><h3>기록</h3>${S.ask?'<p>모든 과목과 실전 연습, 게임에서 놓친 개념의 기록이 지워집니다. 기출 풀이 표시는 남습니다.</p><button class="link" data-a="wipe">지우기</button> <button class="link" data-a="keep">취소</button>':'<button class="link" data-a="ask">학습 기록 지우기</button>'}</div></div>`;
 /* 다시 그려도 키보드 초점을 유지한다. 누른 버튼이 사라졌으면 같은 문제의 다음 버튼으로 옮긴다 */
 let seen='';const draw=()=>{const f=document.activeElement?.closest?.('[data-a]'),d=f?{...f.dataset}:null,now=S.v+(S.i??'');
  app.innerHTML=({home,sub:subject,prac,play,end,fix}[S.v]||home)();
@@ -228,6 +231,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||S.v!=='pla
  bar.style.animation='none';bar.offsetHeight;bar.style.animation=`tm ${l}s linear -${Math.min((Date.now()-S.t)/1e3,l)}s forwards`});
 /* #n 은 과목 화면, #n-play 는 그 과목 한 판을 바로 연다(기출 화면에서 넘어올 때) */
 const [hashSub,hashGo]=location.hash.slice(1).split('-');
+if(hashSub==='review'){if(REV.some(isDue))start('all');history.replaceState(null,'',location.pathname)}
 if(SUBJECTS.some(s=>s.id===hashSub)){S={v:'sub',s:hashSub};if(hashGo==='play')start(hashSub);history.replaceState(null,'',location.pathname)}
 draw();
 addEventListener('pageshow',e=>{if(e.persisted){readP();if(S.v==='home')draw()}});
