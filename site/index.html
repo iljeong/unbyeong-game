@@ -67,17 +67,17 @@ svg{display:block}
 </style></head><body>
 <main id="app"><div class="w"><h1>언병 5과목 게임</h1><p>불러오는 중</p></div></main>
 <script src="cards.js?v=2"></script>
-<script src="practice.js?v=1"></script>
-<script src="games.js?v=2"></script>
+<script src="practice.js?v=2"></script>
+<script src="learning.js?v=1"></script>
+<script src="games.js?v=3"></script>
 <script src="sprites.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const day=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const MODE={case:['케이스','단서로 맞히기'],match:['짝짓기','관련된 것 잇기'],order:['순서','단계 배열하기'],ox:['함정 O/X','헷갈리는 문장'],num:['수치·공식','숫자 꺼내기']};
-const LIMIT={ox:8,num:25},GAP=[0,1,3,7,14],N=7;
+const LIMIT={ox:8,num:25},N=7;
 /* 카드 펼치기 */
 const C={},BY={};
 for(const s of SUBJECTS){BY[s.id]=[];for(const g of s.g){
@@ -92,15 +92,13 @@ const REV=[...CARDS];for(const c of reviewCards()){C[c.id]=c;REV.push(c.id)}
 const ansText=c=>({quiz:()=>c.it[1],case:()=>c.it[0],pick:()=>c.g.b[c.it[1]],order:()=>c.it[1].join(' → '),ox:()=>c.it[1]?'O':'X',num:()=>c.it[1],match:()=>c.it.map(p=>p.join(': ')).join(' / ')})[c.k]();
 const why=c=>c.k==='match'?'':c.it[c.k==='num'||c.k==='quiz'?3:2];
 const label=c=>c.k==='match'?c.g.t:c.k==='case'?c.it[1][2]:c.it[0];
-/* 기록: 이 브라우저에만 저장 */
-const KEY='unbyeong-v2';let P={r:0,c:{},x:{}};
-const valid=p=>{const c={},x={};for(const[k,v]of Object.entries(p?.c||{}))if(C[k]&&Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))c[k]=v;for(const[k,v]of Object.entries(p?.x||{}))if(+v>0)x[k]=+v;return{r:+p?.r||0,c,x}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+/* 기록: 이 브라우저에만 저장. 읽고 쓰는 일은 learning.js가 맡는다 */
 /* v1(순번 ID) 기록을 v2(내용 ID)로 한 번만 옮긴다. 표는 첫 배포판의 카드 순서이므로 고치지 말 것 */
 const V1={"n-aph":"1y9iix6 1c8zsql gv6mg6 14xok1k z7mcto 79ahup 6zbl9d ceto4a","n-dys":"1llz9oa id30gg 1b4qa10 1yqrj5z lydh2h 1ncgu35","n-dem":"112kufu o4lw4f 1hsmjzl wja1uc 1e4w3yu wmcvxs","n-swl":"1997l43","n-tx":"1o4cfsm 1regbtn","n-cn":"6jvccn","n-alx":"pdm5z1 199lcie h7ifnb v4re10 dt7lj8 1vvg957","n-att":"1iq2y0f 1bsmvw 18ptyq2 ssb1bl","n-ord":"1bppi7d 1aij7sr gv170u","n-ox":"1q56niu syqfk9 1ximyly 8subg7 5p4hyc das8ec nr3bkb 1l3lil7","n-num":"f8akrx l36ehs","f-cau":"aidj23 27f4lh 1wn5yfk 15ts7kp hini8w 1a00sfl","f-rip":"bo9zof by9lde c8972d aabz7k","f-gui":"1tgj2pn m584bg 1s65ph i2xuwz 1iaepkb","f-aty":"1lmdeei 1hoy89z 1eq13lh ms3rlq 12jhz89 1fecs88","f-code":"1kw5n93 45zyx1 s0dih2 bbln5l gmezfj 3c15u4","f-who":"mzfwcl 1kjps5p 1pdmuj2 vtd9lq l2v09f b20bwn b461dm","f-prg":"1fszo9e","f-ord":"1hmqpyh 1ntuwn0 1lubx36 1tkhhxc pc8j1q","f-ox":"jkkqve ry50it 1kjtuar 5zbgqv ubij48 120h8z2 u84bly jywig3","f-num":"wpoox4 1s074jn 1sdvxr 1lq3vx6 yb94vv t8w051","v-org":"1jo7oh8 1pz3qf dredd8 cd4yl6 55vhpd 1ujjwn7 kq8wgi 1mi2rsf","v-fun":"1er93j0 1x9z0r3 18u0nsc 188k39c tgtk8v vg115i","v-thy":"1512str","v-mus":"125o3ch","v-tst":"n8wcjx 3n715d","v-grb":"9ip3c9","v-reg":"1x1jo0r rhdd1e 1u5vw2j","v-ala":"jlszt4 18pfhrx 1shlu2u","v-ord":"l4m001","v-ox":"1x0c8lz cxtmlu 1vjtmk djwmvl 1djdzn7 1v8wn8l 1uagpf9 y6x4pm","v-num":"1s2snbf tovbm1 1hqvjjd kw5o7z 1ulkkj6 16kpo5","l-dx":"qifct3 qwo6p 1qr0jwu w583nj qpu238 7iwxgq","l-mil":"1wq4jyt tjtjp7 syo4f6 14uaelt","l-int":"1sm515l 5hfdda 1x3bkhv","l-ges":"veivq9 1nlto8c 11rfh5j","l-t1":"bjxotv laf2dy","l-t2":"5g6qdw","l-meta":"1ne92y3","l-exp":"pvd19u","l-ord":"97vf8j 1icyjdd bfxnyo 14wzdzz 4saba0","l-ox":"fsy5bb nlu0vy og6226 6mzko1 rlfadd 1fq5fyu 5sotic","l-num":"1op4qxz 1vypn5y ip3bui ihstnh","a-age":"1jj4suw 1if6e30 1j9575x 1jt4ejv dmv0pv dwumeu egttss 1kx2tbr 1hb7zb4","a-pat":"191a0wc 1u272gc mew6w8 1y9zky9 1hcwqou qxchrb 5qxlaj 1wt76sv","a-mot":"b089mk 16oa13e 15c2qef 16jkl37","a-hl":"1kvhd9z 11xzgub 1p9rp6k","a-app":"1f88t84 gxggzw 1abu4qa utud6o kvhlrk mv3rue","a-gen":"199xhpa","a-str":"mfg22s","a-ear":"1mg2z3 1uh0k4m kzplbr 1yryqh","a-ord":"1oj2q75 uq1tyu bdcfz3 1rx84hu 4sx0xz","a-ox":"1lisrs6 1u2fipt 5i5lp 1ju8fad mm44dm 1vme207 1vwz4xe","a-num":"6mr13y 162ik0g 1svobu8 lxmiit k8uocp l8ta3o"};
 const fromV1=p=>{const c={};for(const[k,v]of Object.entries(p.c||{})){const m=k.match(/^(.+)-(\d+)$/),h=m&&V1[m[1]]?.split(' ')[m[2]];if(h)c[m[1]+'-'+h]=v}return{...p,c}};
-const readP=()=>{try{const v2=localStorage.getItem(KEY),v1=localStorage.getItem('unbyeong-v1');if(v2)P=valid(JSON.parse(v2));else if(v1){P=valid(fromV1(JSON.parse(v1)));save()}}catch(e){}};readP();
-const isDue=id=>P.c[id]&&P.c[id][1]<=day();
+if(!Learn.has())try{const v1=localStorage.getItem('unbyeong-v1');if(v1){const o=fromV1(JSON.parse(v1));Learn.update(p=>{Object.assign(p.c,o.c);Object.assign(p.x,o.x)})}}catch(e){}
+let P=Learn.read();
+const isDue=id=>Learn.due(P.c[id]);
 const stat=s=>{const a=BY[s];return{n:a.length,one:a.filter(i=>P.c[i]?.[0]===1).length,two:a.filter(i=>P.c[i]?.[0]>1).length,due:a.filter(isDue).length}};
 const sub=id=>SUBJECTS.find(s=>s.id===id)||(id==='ex'?{id,name:'실전 연습',hint:''}:{id:'all',name:'전 과목',hint:''});
 /* 한 판 만들기 */
@@ -134,18 +132,18 @@ const enter=()=>{const c=C[S.q[S.i]];S.done=null;S.sel=null;S.t=Date.now();S.clu
  const prev=S.miss[c.id];
  if(prev?.options)S.o=shuf(prev.options)
 };
-const start=(s,mode)=>{const q=s==='ex'?practice(mode):mode==='mixed'?mixed():build(s,mode);if(!q.length)return;S={v:'play',s,mode,q,base:q.length,i:0,res:[],score:0,re:{},miss:{},fixed:new Set()};enter();draw();scrollTo(0,0)};
-const grade=(ok,pick)=>{const c=C[S.q[S.i]],first=S.i<S.base,now=Date.now(),sec=(now-S.t)/1e3,r=P.c[c.id];let pt=0;
+const start=(s,mode)=>{const q=mode==='just'?Learn.queue(shuf(Learn.lost().filter(i=>C[i])),shuf(REV.filter(isDue)).sort(dueOrder),N):s==='ex'?practice(mode):mode==='mixed'?mixed():build(s,mode);if(!q.length)return;S={v:'play',s,mode,q,base:q.length,i:0,res:[],score:0,re:{},miss:{},fixed:new Set()};enter();draw();scrollTo(0,0)};
+const grade=(ok,pick)=>{const c=C[S.q[S.i]],first=S.i<S.base,now=Date.now(),sec=(now-S.t)/1e3;let pt=0;
  if(ok)pt=c.k==='case'?[0,30,20,10][S.clue]:10+(LIMIT[c.k]&&sec<LIMIT[c.k]?5:0);
  if(first){S.res.push(ok?1:0);
-  if(!ok)P.c[c.id]=[0,day(),now];else if(!r||r[1]<=day()){const b=Math.min((r?r[0]:0)+1,4);P.c[c.id]=[b,day()+GAP[b],now]}
+  P=Learn.grade(c.id,ok);
   if(ok)S.score+=pt}
- else if(ok&&r){P.c[c.id]=[0,day()+1,now];S.fixed.add(c.id)}
+ else if(ok){P=Learn.again(c.id);S.fixed.add(c.id)}
  if(!ok){
   if(first)S.miss[c.id]={pick,options:['case','pick','num','quiz'].includes(c.k)?S.o.slice():null};
-  if(pick&&(c.k==='case'||c.k==='pick')){const k=[c.s,ansText(c),pick].join('|');P.x[k]=(P.x[k]||0)+1}
+  if(pick&&(c.k==='case'||c.k==='pick')){const k=[c.s,ansText(c),pick].join('|');P=Learn.confuse(k)}
   S.re[c.id]=(S.re[c.id]||0)+1;if(S.re[c.id]<3)S.q.push(c.id)}
- S.done={ok,pick,pt:first?pt:0};save();draw();const n=$('#next');n?.focus({preventScroll:true});n?.scrollIntoView({block:'nearest'})};
+ S.done={ok,pick,pt:first?pt:0};draw();const n=$('#next');n?.focus({preventScroll:true});n?.scrollIntoView({block:'nearest'})};
 /* 화면 */
 const solved=()=>{try{return Object.values(JSON.parse(localStorage.getItem('unbyeong-exam-v1'))?.records||{}).filter(x=>x==='ok'||x==='bad').length}catch(e){return 0}};
 const home=()=>{const due=REV.filter(isDue).length,ex=PRS.filter(i=>P.c[i]).length;return`<div id="home"><header><div><h1>언병 5과목 게임</h1><p>한 판 최대 ${N}문제, 카드 ${CARDS.length}장</p></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><button class="pill" data-a="start" data-s="all" data-m="mixed">전 과목 ${N}문제</button>${due?`<button class="pill" data-a="start" data-s="all">오늘 복습 ${due}장</button>`:''}</div></header>
@@ -169,7 +167,7 @@ const fb=c=>{const d=S.done;if(!d)return'';let t='';
  const f=FIXES.find(x=>x.id===c.f);
  return`<div class="fb" role="status"><h3>${d.ok?'맞았어요'+(d.pt?` +${d.pt}`:''):c.k==='match'?'다 이었지만 실수가 있었어요':'아쉬워요'}</h3>${c.k==='match'?'':`<p><b>${esc(ansText(c))}</b>${why(c)?': '+esc(why(c)):''}</p>`}${t}${f?`<p class="fx">PDF와 다릅니다. 원문: ${esc(f.was)}</p>`:''}${from(c)}<button class="go" id="next" data-a="next">${S.i+1<S.q.length?'다음':'결과 보기'}</button></div>`};
 const btn=(t,i,right)=>{const d=S.done;return`<button class="o ${d?(t===right?'y':t===d.pick?'n':''):''}" data-a="pick" data-i="${i}" ${d?'disabled':''}>${esc(t)}</button>`};
-const play=()=>{const c=C[S.q[S.i]],d=S.done;let b='';const s=c.s;
+const play=()=>{const c=C[S.q[S.i]],d=S.done;let b='';const s=c.gm&&!d?'game':c.s;/* 게임 복습은 과목이 답의 단서라서 풀기 전에는 색과 캐릭터를 숨긴다 */
  const retry=S.i>=S.base;
  const tm=!retry&&LIMIT[c.k]&&!d?`<div class="time" aria-hidden="true"><i style="animation-duration:${LIMIT[c.k]}s;animation-delay:-${Math.min((Date.now()-S.t)/1e3,LIMIT[c.k])}s"></i></div>`:'';
  if(c.k==='case')b=c.it[1].slice(0,d?3:S.clue).map(x=>`<p class="clue">${esc(x)}</p>`).join('')+(!d&&S.clue<3?`<button class="more" data-a="clue">단서 더 보기${retry?'':` (지금 맞히면 ${[0,30,20][S.clue]}점)`}</button>`:'<div style="height:6px"></div>')+`<div class="opts">${S.o.map((x,i)=>btn(x,i,c.it[0])).join('')}</div>`;
@@ -193,10 +191,10 @@ const recap=c=>{
 const end=()=>{const ok=S.res.filter(Boolean).length,mi=S.q.slice(0,S.base).filter((_,i)=>!S.res[i]).map(i=>C[i]),s=S.s;
  const left=mi.filter(c=>!S.fixed.has(c.id)),done=mi.filter(c=>S.fixed.has(c.id));
  const by=s==='ex'&&!S.mode?SUBJECTS.map(x=>{const a=S.q.slice(0,S.base).map((i,k)=>[C[i].s,S.res[k]]).filter(y=>y[0]===x.id);return`<li>${x.name} ${a.filter(y=>y[1]).length}/${a.length}</li>`}).join(''):'';
- const more=s==='ex'&&S.mode==='due'&&!PRS.some(isDue)?undefined:S.s==='all'&&!S.mode&&!REV.some(isDue)?'mixed':S.mode;
+ const more=s==='ex'&&S.mode==='due'&&!PRS.some(isDue)?undefined:S.s==='all'&&(!S.mode||S.mode==='just')?(REV.some(isDue)?undefined:'mixed'):S.mode;
  return`<div class="full" data-s="${s}"><div class="w"><div class="top"><button class="x" data-a="home" aria-label="과목 목록으로">←</button></div><div class="hero"><div style="padding-bottom:18px"><h1>${ok===S.base?'한 번에 다 맞혔어요':'한 판 끝'}</h1><p>${esc(sub(s).name)}</p></div>${sprite(s,left.length?'no':'ok')}</div>
 <div class="card"><div class="res"><div><span class="big">${ok}/${S.base}</span><p>한 번에 맞힘</p></div><div><span class="big">${S.score}</span><p>점수</p></div></div>
-<button class="go" data-a="start" data-s="${s}" ${more?`data-m="${more}"`:''}>${more===S.mode?'한 판 더':s==='ex'?'섞어서 10문제':'전 과목 7문제'}</button>
+<button class="go" data-a="start" data-s="${s}" ${more?`data-m="${more}"`:''}>${more===S.mode?'한 판 더':S.mode==='just'&&!more?'오늘 복습 이어서 하기':s==='ex'?'섞어서 10문제':'전 과목 7문제'}</button>
 ${by?`<div class="sec"><h3>과목별 결과</h3><ul>${by}</ul></div>`:''}
 ${mi.length?`<div class="sec"><h3>오답 ${mi.length}장 중 ${done.length}장 다시 맞혔어요</h3>
  <p>${left.length?`아직 헷갈리는 ${left.length}장은 오늘 다시 풀어 보세요. `:''}${done.length?'다시 맞힌 카드는 내일 첫 시도에 맞히면 진도에 반영돼요.':''}</p>
@@ -221,7 +219,7 @@ const act={
  left(e){S.sel=+e.dataset.i;S.bad=null;draw()},
  right(e){const c=C[S.q[S.i]],i=+e.dataset.i;if(S.sel===null)return;if(c.it[S.sel][1]===S.o[i]){S.hit.push(S.o[i]);S.sel=null;S.bad=null;if(S.hit.length===c.it.length)return grade(!S.mm)}else{S.mm++;S.bad=i}draw()},
  next(){S.i++;if(S.i>=S.q.length)S.v='end';else enter();draw();scrollTo(0,0)},
- ask(){S.ask=1;draw()},keep(){S.ask=0;draw()},wipe(){P={r:Date.now(),c:{},x:{}};save();S={v:'home'};draw()}};
+ ask(){S.ask=1;draw()},keep(){S.ask=0;draw()},wipe(){P=Learn.wipe();S={v:'home'};draw()}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b)});
 addEventListener('keydown',e=>{if(S.v!=='play'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  if(S.done){if((e.key==='Enter'||e.key===' ')&&!e.target.closest?.('button,a')){e.preventDefault();$('#next')?.click()}return}
@@ -231,9 +229,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||S.v!=='pla
  bar.style.animation='none';bar.offsetHeight;bar.style.animation=`tm ${l}s linear -${Math.min((Date.now()-S.t)/1e3,l)}s forwards`});
 /* #n 은 과목 화면, #n-play 는 그 과목 한 판을 바로 연다(기출 화면에서 넘어올 때) */
 const [hashSub,hashGo]=location.hash.slice(1).split('-');
-if(hashSub==='review'){if(REV.some(isDue))start('all');history.replaceState(null,'',location.pathname)}
+if(hashSub==='review'){start('all','just');history.replaceState(null,'',location.pathname)}
 if(SUBJECTS.some(s=>s.id===hashSub)){S={v:'sub',s:hashSub};if(hashGo==='play')start(hashSub);history.replaceState(null,'',location.pathname)}
 draw();
-addEventListener('pageshow',e=>{if(e.persisted){readP();if(S.v==='home')draw()}});
+/* 다른 탭에서 기록이 바뀌면 바로 반영 */
+addEventListener('storage',e=>{if(e.key!==Learn.KEY)return;P=Learn.read();if(['home','sub','prac'].includes(S.v))draw()});
+addEventListener('pageshow',e=>{if(e.persisted){P=Learn.read();if(S.v==='home')draw()}});
 }
 </script></body></html>

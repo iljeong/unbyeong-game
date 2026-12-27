@@ -2,16 +2,14 @@
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const name=id=>SUBJECTS.find(s=>s.id===id).name;
-/* 기록: 게임방 기록은 따로, 문제를 푼 결과는 과목 카드 기록(unbyeong-v2)에 함께 남긴다 */
-const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const KEY='unbyeong-play-v1';let R=load(KEY);if(typeof R!=='object')R={};R.nono||={};
-const day=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
-const learn=(id,ok)=>{const P=load('unbyeong-v2');P.r||=0;P.c||={};P.x||={};const r=P.c[id],now=Date.now();
- if(!ok)P.c[id]=[0,day(),now];else if(!r||r[1]<=day()){const b=Math.min((r?r[0]:0)+1,4);P.c[id]=[b,day()+[0,1,3,7,14][b],now]}
- store('unbyeong-v2',P)};
+/* 게임방 기록. 저장할 때 최신 기록을 다시 읽고 바뀐 부분만 고친다. 학습 기록은 learning.js가 맡는다 */
+const KEY='unbyeong-play-v1',norm=r=>{r=r&&typeof r==='object'?r:{};r.nono||={};return r};let R=norm();
+const fresh=()=>{try{const v=localStorage.getItem(KEY);if(v)R=norm(JSON.parse(v))}catch(e){}return R};fresh();
+const put=f=>{f(fresh());try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}};
+const keep=k=>{const p=R.nono[k];put(r=>{if(p)r.nono[k]=p;else delete r.nono[k]})};
 /* 놓친 개념은 복습에 넣고, 아직 덜 외운 개념은 다음 판에 먼저 나오게 한다 */
-const miss=id=>{learn(id,false);(S.lost||=new Set()).add(id)};
-const weak=()=>{const c=load('unbyeong-v2').c||{};return id=>!!c[id]&&c[id][0]<2};
+const miss=id=>{Learn.grade(id,false);(S.lost||=new Set()).add(id);Learn.lost([...S.lost])};
+const weak=()=>{const c=Learn.read().c;return id=>Learn.weak(c[id])};
 const lost=()=>S.lost?.size?`<p style="margin:0 0 12px">놓친 개념 ${S.lost.size}개를 <b>오늘 복습</b>에 넣었어요. 다음 판에도 먼저 나와요.</p><a class="go s" style="margin-bottom:8px" href="./#review">지금 복습하기</a>`:'';
 let S={v:'hub'};
 const head=(t,r='',back='hub')=>`<div class="top"><button class="x" data-a="${back}" aria-label="뒤로">←</button><h1>${t}</h1><span class="r">${r}</span></div>`;
@@ -49,7 +47,7 @@ const paint=n=>{const[k,,pic]=NONO[S.i],p=nstate(k),on=(i,j)=>pic[i][j]==='#';if
  const same=(a,b)=>runs(a).join()===runs(b).join();
  app.querySelector(`[data-ch="${q}"]`).classList.toggle('fit',same(T.map(i=>+on(i,q)),T.map(i=>+(p.c[i*10+q]===1))));
  app.querySelector(`[data-rh="${r}"]`)?.classList.toggle('fit',same(T.map(j=>+on(r,j)),T.map(j=>+(p.c[r*10+j]===1))));
- if(p.c.every((v,m)=>(v===1)===on(m/10|0,m%10))){p.done=1;S.to=null;draw()}store(KEY,R)};
+ if(p.c.every((v,m)=>(v===1)===on(m/10|0,m%10))){p.done=1;S.to=null;draw()}keep(k)};
 app.addEventListener('pointerdown',e=>{const c=e.target.closest('.c');if(!c||S.v!=='nono'||e.button||nstate(NONO[S.i][0]).done)return;e.preventDefault();if(c.hasPointerCapture?.(e.pointerId))c.releasePointerCapture(e.pointerId);const n=+c.dataset.n,v=nstate(NONO[S.i][0]).c[n];S.to=v===S.mode?0:S.mode;S.from=v;S.at=n;paint(n)});
 addEventListener('pointermove',e=>{if(S.v!=='nono'||S.to==null||!e.buttons)return;const c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.c');if(!c)return;const n=+c.dataset.n;if(n===S.at)return;
  // 빠르게 끌어도 사이 칸을 건너뛰지 않게 잇는다
@@ -65,9 +63,6 @@ const newTiles=()=>{const w=weak(),pick=(l,n,m)=>{l=shuf(l);const a=l.filter(t=>
  // 처음 손패로 적어도 한 묶음은 만들 수 있게 한다
  const first=all.filter(t=>t.k===0).slice(0,3),rest=shuf(all.filter(t=>!first.includes(t)));
  S={v:'tiles',sets,all,rack:shuf([...first,...rest.slice(0,9)]).map(t=>t.id),pile:rest.slice(9).map(t=>t.id),table:[],sel:[],bad:0,drawn:0,msg:'',fresh:[]}};
-/* 섞어 놓은 타일 가운데 가장 많은 묶음에 속하지 않는 것을 놓친 개념으로 본다 */
-const missTiles=ids=>{const ts=ids.map(i=>S.all[i]),n=k=>ts.filter(t=>t.k===k).length,top=[...new Set(ts.map(t=>t.k))].sort((a,b)=>n(b)-n(a))[0];
- if(n(top)===ts.length)return miss(REVIEW.run(S.sets[top]));for(const t of ts)if(t.k!==top||n(top)===1)miss(REVIEW.tile(S.sets[t.k],t.x))};
 const meld=ids=>{const ts=ids.map(i=>S.all[i]);if(ts.length<3)return'타일을 3장 이상 골라요.';const k=ts[0].k,ks=[...new Set(ts.map(t=>t.k))];
  if(ks.length>1)return`서로 다른 묶음이 섞였어요: ${ks.map(k=>`${S.sets[k][1]} ${ts.filter(t=>t.k===k).length}장`).join(', ')}`;
  if(S.sets[k][3]){const n=ts.map(t=>t.i).sort((a,b)=>a-b);if(n.some((v,i)=>i&&v!==n[i-1]+1))return`${S.sets[k][1]}은 맞지만 중간 단계가 빠졌어요. 이어지는 순서여야 해요.`}
@@ -90,7 +85,7 @@ const fitsTop=c=>c.w||c.s===S.s||c.k===S.k;
 const take=(who,n)=>{const got=[];while(n--){if(!S.deck.length){S.deck=shuf(S.old);S.old=[]}if(!S.deck.length)break;const c=S.deck.pop();delete c.seen;S[who].push(c);got.push(c)}return got};
 const lay=(who,c)=>{S[who]=S[who].filter(x=>x!==c);if(!c.w){S.old.push(S.top);S.top=c;S.s=c.s;S.k=c.k}else S.old.push(c)};
 const desc=c=>c.w?`<b>${c.x}</b>: ${c.y}.`:`<b>${c.x}</b>: ${name(c.s)}, ${KIND[c.k]}. ${c.y}.`;
-const over=who=>{S.win=who;R.one||=[0,0];R.one[who==='me'?0:1]++;store(KEY,R)};
+const over=who=>{S.win=who;put(r=>{r.one||=[0,0];r.one[who==='me'?0:1]++})};
 const pass=()=>{S.turn='bot';S.call=0;const me=S;setTimeout(()=>{if(S===me&&!S.win)botTurn()},1300)};
 const botTurn=()=>{const ok=shuf(S.bot.filter(fitsTop)).sort((a,b)=>(a.w?1:0)-(b.w?1:0)),c=Math.random()<.6?ok[0]:null;
  if(!c){take('bot',1);S.log='연필이가 한 장 뽑았어요.';S.turn='me';return draw()}
@@ -118,16 +113,16 @@ const draw=()=>{const f=document.activeElement?.closest?.('[data-a]'),d=f&&{a:f.
  if(d&&f.isConnected===false){const e=app.querySelector(`[data-a="${d.a}"]${d.i!==undefined?`[data-i="${d.i}"]`:''}`);if(e&&!e.disabled)e.focus({preventScroll:true})}};
 const show=()=>{draw();scrollTo(0,0)};
 const act={
- hub(){S={v:'hub'};show()},levels(){S={v:'levels'};show()},
+ hub(){fresh();S={v:'hub'};show()},levels(){S={v:'levels'};show()},
  open(e){({nono:()=>S={v:'levels'},tiles:newTiles,one:newOne})[e.dataset.k]();show()},
  nopen(e){S={v:'nono',i:+e.dataset.i,mode:1};show()},nmode(e){S.mode=+e.dataset.i;draw()},unlock(e){ask(+e.dataset.i)},
- ans(e){const p=S.Q.opt[e.dataset.i];learn(S.Q.c.id,p===S.Q.right);question(p)},
- qok(){const p=nstate(NONO[S.i][0]);if(!p.u.includes(S.Q.row))p.u.push(S.Q.row);store(KEY,R);dlg.close();S.msg=`${S.Q.row+1}번째 줄 힌트가 열렸어요.`;draw()},qmore(){ask(S.Q.row)},qx(){dlg.close()},
+ ans(e){const p=S.Q.opt[e.dataset.i];Learn.grade(S.Q.c.id,p===S.Q.right);question(p)},
+ qok(){const p=nstate(NONO[S.i][0]);if(!p.u.includes(S.Q.row))p.u.push(S.Q.row);keep(NONO[S.i][0]);dlg.close();S.msg=`${S.Q.row+1}번째 줄 힌트가 열렸어요.`;draw()},qmore(){ask(S.Q.row)},qx(){dlg.close()},
  ncheck(){const[k,,pic]=NONO[S.i],p=nstate(k);S.err=p.c.map((v,n)=>v&&(v===1)!==(pic[n/10|0][n%10]==='#')?n:-1).filter(n=>n>=0);S.msg=S.err.length?`틀린 칸 ${S.err.length}개를 빨간색으로 표시했어요.`:'지금까지 틀린 칸이 없어요.';draw()},
- nreset(){const k=NONO[S.i][0];if(!nstate(k).done&&!S.ask){S.ask=1;S.msg='칠한 칸과 연 힌트가 모두 지워져요.';return draw()}delete R.nono[k];store(KEY,R);S={v:'nono',i:S.i,mode:1};draw()},
+ nreset(){const k=NONO[S.i][0];if(!nstate(k).done&&!S.ask){S.ask=1;S.msg='칠한 칸과 연 힌트가 모두 지워져요.';return draw()}delete R.nono[k];keep(k);S={v:'nono',i:S.i,mode:1};draw()},
  tsel(e){const i=+e.dataset.i;S.sel=S.sel.includes(i)?S.sel.filter(x=>x!==i):[...S.sel,i];S.fresh=[];draw()},
  topen(){S.open=!S.open},
- lay(){const m=meld(S.sel);S.fresh=[];if(m){S.msg=m;if(S.sel.length>2){S.bad++;missTiles(S.sel)}}else{const k=S.all[S.sel[0]].k,ids=[...S.sel].sort((a,b)=>S.all[a].i-S.all[b].i);S.table.push({k,ids});S.rack=S.rack.filter(x=>!ids.includes(x));S.fresh=ids;S.msg=`<b>${S.sets[k][1]}</b> 완성!`;tdone()}S.sel=[];draw()},
+ lay(){const m=meld(S.sel);S.fresh=[];if(m){S.msg=m;if(S.sel.length>2){S.bad++;tileMisses(S.sel.map(i=>S.all[i]),S.sets).forEach(miss)}}else{const k=S.all[S.sel[0]].k,ids=[...S.sel].sort((a,b)=>S.all[a].i-S.all[b].i);S.table.push({k,ids});S.rack=S.rack.filter(x=>!ids.includes(x));S.fresh=ids;S.msg=`<b>${S.sets[k][1]}</b> 완성!`;tdone()}S.sel=[];draw()},
  attach(e){const m=S.table[e.dataset.i],id=S.sel[0],w=canAdd(m,id);S.fresh=[];if(w){S.msg=w;S.bad++;const t=S.all[id];miss(t.k===m.k?REVIEW.run(S.sets[t.k]):REVIEW.tile(S.sets[t.k],t.x))}else{m.ids.push(id);m.ids.sort((a,b)=>S.all[a].i-S.all[b].i);S.rack=S.rack.filter(x=>x!==id);S.fresh=[id];S.msg=`‘${S.all[id].x}’을(를) 붙였어요.`;tdone()}S.sel=[];draw()},
  tdraw(){const id=S.pile.pop();S.rack.push(id);S.drawn++;S.fresh=[id];S.msg=`‘${S.all[id].x}’을(를) 뽑았어요.`;draw()},
  call(){S.call=!S.call;draw()},
@@ -136,8 +131,9 @@ const act={
   lay('me',c);S.msg='좋아요. '+desc(c);if(c.w==='w'&&S.me.length){S.choose=c;return draw()}after(c)},
  choose(e){const c=S.choose;S.choose=null;S.s=e.dataset.s;S.k=null;S.msg=`${name(S.s)}(으)로 바꿨어요.`;after(c)},
  odraw(){const had=S.me.filter(c=>!c.w&&fitsTop(c))[0];S.log='';const[c]=take('me',1);S.msg=c?`‘${c.x}’을(를) 뽑았어요.`:'더 뽑을 카드가 없어요.';if(had){S.msg+=` 사실 낼 수 있는 카드가 있었어요. ${desc(had)}`;had.seen=1;S.wrong.push(had);miss(had.r)}pass();draw()}};
-const tdone=()=>{if(!S.rack.length){R.tiles=(R.tiles||0)+1;store(KEY,R)}};
+const tdone=()=>{if(!S.rack.length)put(r=>{r.tiles=(r.tiles||0)+1})};
 const click=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b)};
 app.addEventListener('click',click);dlg.addEventListener('click',click);
+addEventListener('storage',e=>{if(e.key===KEY&&(S.v==='hub'||S.v==='levels')){fresh();draw()}});
 const k=location.hash.slice(1);if(G.some(g=>g[0]===k))act.open({dataset:{k}});else draw();
 }

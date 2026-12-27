@@ -62,8 +62,15 @@ const REVIEW={
  tile:(set,x)=>cardId(set[0],{id:'gs'},[x]),
  run:set=>cardId(set[0],{id:'go'},[set[1]])};
 const reviewCards=()=>{const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),nm=id=>SUBJECTS.find(s=>s.id===id).name,lab=(s,k)=>nm(s)+', '+KIND[k],out=[];
- for(const t of TERMS){const[x,s,k,y]=t;out.push({id:REVIEW.term(t),s,k:'quiz',m:'quiz',gm:1,g:{id:'gt',t:'과목과 종류를 고르세요'},it:[x,lab(s,k),[...[0,1,2].filter(v=>v!==k).map(v=>lab(s,v)),...mix(SUBJECTS.filter(v=>v.id!==s)).slice(0,2).map(v=>lab(v.id,k))],y+'.']})}
+ // 과목 2개와 종류 3개를 빠짐없이 짝지어, 자주 나오는 말만 보고는 답을 고를 수 없게 한다
+ const grid=(s,k)=>{const o=mix(SUBJECTS.filter(v=>v.id!==s))[0].id;return[s,o].flatMap(a=>[0,1,2].filter(b=>a!==s||b!==k).map(b=>lab(a,b)))};
+ for(const t of TERMS){const[x,s,k,y]=t;out.push({id:REVIEW.term(t),s,k:'quiz',m:'quiz',gm:1,g:{id:'gt',t:'과목과 종류를 고르세요'},it:[x,lab(s,k),grid(s,k),y+'.']})}
  for(const set of TILES){const[s,name,l,run]=set,other=mix(TILES.filter(t=>t!==set)),near=[...other.filter(t=>t[0]===s),...other.filter(t=>t[0]!==s)].slice(0,4).map(t=>t[1]);
   for(const x of l)out.push({id:REVIEW.tile(set,x),s,k:'quiz',m:'quiz',gm:1,g:{id:'gs',t:'어느 묶음에 들어갈까요?'},it:[x,name,near,l.join(run?' → ':', ')]});
   if(run)out.push({id:REVIEW.run(set),s,k:'order',m:'order',gm:1,g:{id:'go',t:'순서대로 누르세요'},it:[name,l,'']})}
  return out};
+/* 잘못 묶은 타일에서 놓친 개념 찾기. 고른 순서와 상관없이 같은 결과를 낸다.
+ 가장 많은 묶음이 하나면 나머지 타일을, 동점이면 어느 쪽을 헷갈렸는지 알 수 없으므로 고른 타일을 모두 복습에 넣는다 */
+const tileMisses=(tiles,sets)=>{const n={};for(const t of tiles)n[t.k]=(n[t.k]||0)+1;const ks=Object.keys(n),max=Math.max(...Object.values(n)),top=ks.filter(k=>n[k]===max);
+ if(ks.length===1)return[REVIEW.run(sets[ks[0]])];
+ return tiles.filter(t=>top.length>1||String(t.k)!==top[0]).map(t=>REVIEW.tile(sets[t.k],t.x)).sort()};

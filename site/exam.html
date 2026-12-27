@@ -77,6 +77,8 @@ try{
  if(data.records&&typeof data.records==='object')records=data.records;
  if(years.includes(data.year)){year=data.year;local=!!data.local}
 }catch{}
+// 다른 탭의 기록을 덮어쓰지 않게, 최신 기록을 다시 읽고 한 문항만 고친다
+function put(k,v){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&d.records)records=d.records}catch(e){}if(v)records[k]=v;else delete records[k]}
 function save(){
  try{localStorage.setItem(key,JSON.stringify({year,local,records}));$('save').textContent=''}
  catch{$('save').textContent='저장 공간을 쓸 수 없어 새로고침하면 기록이 사라질 수 있습니다.'}
@@ -156,14 +158,14 @@ $('subjects').innerHTML='<option value="all">전 과목</option>'+topics.map((t,
 $('years').onclick=e=>{const b=e.target.closest('[data-year]');if(b)openYear(+b.dataset.year,false)};
 $('subjects').onchange=$('filter').onchange=()=>{current=0;render()};
 $('by').onclick=e=>{const b=e.target.closest('[data-sub]');if(b){$('subjects').value=b.dataset.sub;current=0;render();$('work').scrollIntoView({block:'center'})}};
-$('last').onclick=e=>{if(!e.target.dataset.undo||!last)return;if(last.before)records[last.key]=last.before;else delete records[last.key];current=last.n;last=null;save();render()};
+$('last').onclick=e=>{if(!e.target.dataset.undo||!last)return;put(last.key,last.before);current=last.n;last=null;save();render()};
 $('random').onclick=()=>{const a=filtered().filter(q=>q.n!==current);if(a.length){current=a[Math.floor(Math.random()*a.length)].n;render()}};
 $('grid').onclick=e=>{if(e.target.dataset.n){current=+e.target.dataset.n;render();$('work').scrollIntoView({block:'center'})}};
 $('work').onclick=e=>{
  const mark=e.target.dataset.result;if(!mark)return;
  const q=filtered().find(x=>x.n===current);if(!q)return;
  last=mark==='new'?null:{s:q.subject,id:q.id,n:q.n,key:q.key,mark,before:records[q.key]};
- if(mark==='new')delete records[q.key];else records[q.key]=mark;
+ put(q.key,mark==='new'?'':mark);
  const a=filtered();
  if(mark!=='new')current=(a.find(x=>x.n>q.n&& !records[x.key])||a.find(x=>!records[x.key])||a.find(x=>x.n>q.n)||a[0])?.n||0;
  save();render()

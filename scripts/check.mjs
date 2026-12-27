@@ -68,7 +68,7 @@ const { NONO, TILES, TERMS, runs, reviewCards } = vm.runInNewContext(src + readF
 reviewCards().forEach(c => {
   const at = `게임 복습 ${c.it[0]}`;
   if (ids.has(c.id)) bad.push(`${at}: 카드 ID가 ${ids.get(c.id)}와 같음`); ids.set(c.id, at);
-  if (c.k === 'quiz' && (!uniq([c.it[1], ...c.it[2]]) || c.it[2].length !== 4)) bad.push(at + ': 보기 5개가 서로 달라야 함');
+  if (c.k === 'quiz' && (!uniq([c.it[1], ...c.it[2]]) || c.it[2].length !== (c.g.id === 'gt' ? 5 : 4))) bad.push(at + ': 보기 수가 다르거나 겹침');
 });
 if (!uniq(TERMS.map(t => t[0])) || TERMS.some(t => !subs.has(t[1]) || ![0, 1, 2].includes(t[2]) || !text(t[3]))) bad.push('한 장!: 용어 중복 또는 형식 오류');
 for (const s of subs) for (const k of [0, 1, 2]) if (TERMS.filter(t => t[1] === s && t[2] === k).length < 3) bad.push(`한 장!: ${s} ${k}번 종류가 3장보다 적음`);
